@@ -778,6 +778,9 @@ html[data-theme="dark"] .tag-chip.oneyear{background:#3a3010;color:#ffe08a;borde
 .btn.small.fatten-btn,.btn.fatten-btn{background:#7A3B12;color:#fff;border:none;}
 .btn.small.slaughter-btn,.btn.slaughter-btn{background:#4B5563;color:#fff;border:none;}
 .fatten-badge.slaughter{background:#4B5563;}
+.fatten-badge.transfer{background:#1F5F8B;}
+.small.transfer-btn,.btn.transfer-btn{background:#1F5F8B;color:#fff;border:none;}
+.btn.transfer-btn:hover{opacity:.88;}
 .pc-badge.slaughter{background:#4B5563;color:#fff;}
 .animal-list-item.slaughtered{opacity:.5;}
 .animal-list-item.slaughtered.active{opacity:1;}
@@ -2030,9 +2033,9 @@ function ageMonths(birth){
   if(now.getDate() < d) months -= 1;
   return months + '개월';
 }
-// 가임암소: 16개월령을 넘었고 비육·도축이 아닌 소 (출생일이 없으면 세지 않음)
+// 가임암소: 16개월령을 넘었고 비육·도축·양도가 아닌 소 (출생일이 없으면 세지 않음)
 function isFertileCow(a){
-  if(!a || a.slaughtered || a.fattening) return false;
+  if(!a || a.slaughtered || a.transferred || a.fattening) return false;
   const b = dateOnly(a.birth||''); if(!b) return false;
   const [y,m,d] = b.split('-').map(Number);
   const lim = new Date(y, (m-1)+16, d);            // 출생일 + 16개월
@@ -2341,6 +2344,7 @@ function animalStatusMeta(status){
     case '임신중':        return { cls:'preg',    order:4 };
     case '비육전환':      return { cls:'fatten',  order:5 };
     case '도축':          return { cls:'slaughter', order:6 };
+    case '양도':          return { cls:'slaughter', order:6 };
     default:              return { cls:'unknown', order:7 };
   }
 }
@@ -2500,7 +2504,7 @@ function cycleDayRange(p, estrus){
 }
 function estimateCycleToday(animal, recs){
   if(!recs || !recs.length) return null;
-  if(animal && (animal.fattening || animal.slaughtered)) return { fattenSkip:true, slaughtered:!!animal.slaughtered };
+  if(animal && (animal.fattening || animal.slaughtered || animal.transferred)) return { fattenSkip:true, slaughtered:!!animal.slaughtered, transferred:!!animal.transferred };
   if(isCurrentlyPregnant(recs)) return { pregnantSkip:true };
   // 가장 최근 진료가 낭종(질환 또는 초음파)이면 추정 안 함
   if(recHasCyst(recs[0])) return { cystSkip:true };
@@ -2545,7 +2549,7 @@ function estimateCycleToday(animal, recs){
 function cycleTodayHtml(animal, recs){
   const r = estimateCycleToday(animal, recs);
   if(!r) return '—';
-  if(r.fattenSkip) return `<span style="color:var(--ink-soft);">${r.slaughtered?'도축':'비육전환'} — 추정 안 함</span>`;
+  if(r.fattenSkip) return `<span style="color:var(--ink-soft);">${r.slaughtered?'도축':r.transferred?'양도':'비육전환'} — 추정 안 함</span>`;
   if(r.pregnantSkip) return `<span class="preg-badge">🍼 임신중</span> <span style="color:var(--ink-soft);font-size:12px;">발정주기 추정 안 함</span>`;
   if(r.cystSkip) return `<span style="color:var(--ink-soft);">낭종 — 추정 안 함</span>`;
   if(r.needManual) return `<span style="color:var(--ink-soft);">3난포파 · 주기일 입력 필요</span>`;
@@ -2588,7 +2592,7 @@ function animalListData(){
     const dayTxt = (days!=null && (status==='임신감정 필요'||status==='감정 대기'||status==='비임신')) ? ` ${days}일` : '';
     const badge = `<span class="pc-badge ${meta.cls} list-status">${esc(status)}${dayTxt}</span>`;
     return `
-    <div class="animal-list-item ${a.animalId===UI.selectedAnimal?'active':''} ${a.fattening?'fattened':''} ${a.slaughtered?'slaughtered':''}" data-action="selectAnimal" data-id="${esc(a.animalId)}">
+    <div class="animal-list-item ${a.animalId===UI.selectedAnimal?'active':''} ${a.fattening?'fattened':''} ${(a.slaughtered||a.transferred)?'slaughtered':''}" data-action="selectAnimal" data-id="${esc(a.animalId)}">
       <span class="list-id-row"><span class="breed-emoji">${breedIcon(a.breed)}</span>${(()=>{ const f=animalFlags(UI.owner,a); return idChip(a,f,'sm'); })()}${badge}</span>
       <span class="animal-meta">
         <span>산차 ${esc(a.parity||'—')}</span>
@@ -2613,7 +2617,7 @@ function renderAnimalView(){
       detailHtml = `
         <button class="btn secondary small mobile-back" data-action="backToList">← 목록으로</button>
         <div class="animal-detail-head">
-          <span class="head-id-wrap">${(()=>{ const f=animalFlags(UI.owner,a); return idChip(a,f,'lg '+(a.fattening||a.slaughtered?'fattened':''))+(f.oneYear?'<span class="oy-badge">1년1산</span>':'')+(()=>{ const rg=regOf(UI.owner,a); return (rg&&rg!=='미등록')?`<span class="abl-reg reg-${rg}" style="font-size:11px;margin-left:4px;">${rg}</span>`:''; })()+(f.repeat?`<span class="open-repeat" style="font-size:11px;padding:2px 7px;">리피트 ${f.aiN}회</span>`:''); })()}</span>
+          <span class="head-id-wrap">${(()=>{ const f=animalFlags(UI.owner,a); return idChip(a,f,'lg '+(a.fattening||a.slaughtered||a.transferred?'fattened':''))+(f.oneYear?'<span class="oy-badge">1년1산</span>':'')+(()=>{ const rg=regOf(UI.owner,a); return (rg&&rg!=='미등록')?`<span class="abl-reg reg-${rg}" style="font-size:11px;margin-left:4px;">${rg}</span>`:''; })()+(f.repeat?`<span class="open-repeat" style="font-size:11px;padding:2px 7px;">리피트 ${f.aiN}회</span>`:''); })()}</span>
           <div class="head-actions">
             ${isAdmin()?`<button class="btn secondary small" data-action="editAnimal" data-id="${esc(a.animalId)}">개체정보 수정</button>
             <button class="btn danger small" data-action="deleteAnimal" data-id="${esc(a.animalId)}">개체 삭제</button>`:''}
@@ -2657,10 +2661,12 @@ function renderAnimalView(){
                 : difficultyStars(a.aiDifficulty)}${a.aiDifficultyNote?`<div class="kv2-note">${esc(a.aiDifficultyNote)}</div>`:''}</div></div>
               <div class="field"><label>번식 상태</label><div class="val">${a.slaughtered
                 ? `<span class="fatten-badge slaughter">도축됨</span>${isAdmin()?` <button class="btn secondary small" data-action="toggleSlaughter" data-id="${esc(a.animalId)}">복귀</button>`:''}`
+                : a.transferred
+                ? `<span class="fatten-badge transfer">양도됨</span>${isAdmin()?` <button class="btn secondary small" data-action="toggleTransfer" data-id="${esc(a.animalId)}">복귀</button>`:''}`
                 : a.fattening
-                ? `<span class="fatten-badge">비육전환됨</span>${isAdmin()?` <button class="btn secondary small" data-action="toggleFattening" data-id="${esc(a.animalId)}">번식 복귀</button> <button class="btn small slaughter-btn" data-action="toggleSlaughter" data-id="${esc(a.animalId)}">도축</button>`:''}`
+                ? `<span class="fatten-badge">비육전환됨</span>${isAdmin()?` <button class="btn secondary small" data-action="toggleFattening" data-id="${esc(a.animalId)}">번식 복귀</button> <button class="btn small slaughter-btn" data-action="toggleSlaughter" data-id="${esc(a.animalId)}">도축</button> <button class="btn small transfer-btn" data-action="toggleTransfer" data-id="${esc(a.animalId)}">양도</button>`:''}`
                 : (isAdmin()
-                    ? `<button class="btn small fatten-btn" data-action="toggleFattening" data-id="${esc(a.animalId)}">비육전환</button> <button class="btn small slaughter-btn" data-action="toggleSlaughter" data-id="${esc(a.animalId)}">도축</button>`
+                    ? `<button class="btn small fatten-btn" data-action="toggleFattening" data-id="${esc(a.animalId)}">비육전환</button> <button class="btn small slaughter-btn" data-action="toggleSlaughter" data-id="${esc(a.animalId)}">도축</button> <button class="btn small transfer-btn" data-action="toggleTransfer" data-id="${esc(a.animalId)}">양도</button>`
                     : `<span style="color:var(--ink-soft);">번식 대상</span>`)
               }</div></div>
             </div>
@@ -2942,7 +2948,7 @@ function abilityUpdate(owner,aid,field,value,el){
 }
 function abilitySummaryHtml(owner){
   const cnt={}; ABILITY_REGS.forEach(r=>cnt[r]=0);
-  ownerAnimals().filter(a=>!a.fattening && !a.slaughtered).forEach(a=>{ const r=abilityGet(owner,a.animalId).reg||''; cnt[r in cnt?r:'']++; });
+  ownerAnimals().filter(a=>!a.fattening && !a.slaughtered && !a.transferred).forEach(a=>{ const r=abilityGet(owner,a.animalId).reg||''; cnt[r in cnt?r:'']++; });
   return ABILITY_REGS.filter(r=>r).map(r=>`<span class="cab-sum reg-${r}">${r} <b>${cnt[r]}</b></span>`).join('')+`<span class="cab-sum reg-none">미기재 <b>${cnt['']}</b></span>`;
 }
 /* 보완 KPN 추천: 보유 정액(없으면 목록 전체 상위) 중에서, 암소가 약한 형질에 가중치를 더 줘 점수화 */
@@ -2978,7 +2984,7 @@ function abilityRecHtml(v,a){
    가계도 — 어미 개체번호로 이어진 모계 계보
 ============================================================ */
 function famStatusOf(owner,a){
-  if(a.slaughtered) return '도축'; if(a.fattening) return '비육전환';
+  if(a.slaughtered) return '도축'; if(a.transferred) return '양도'; if(a.fattening) return '비육전환';
   const r = shareAnimalStatus(owner,a);
   if(r.status!=='비임신') return r.status;
   const recs = recordsOf(owner, a.animalId);
@@ -3007,7 +3013,7 @@ function renderFamilyView(owner){
     const ch = (kids.get(id)||[]);
     const yr = a && a.birth ? dateOnly(a.birth).slice(2,4) : '';
     const st = a ? famStatus(owner,a) : '';
-    const gone = a && (a.slaughtered||a.fattening);
+    const gone = a && (a.slaughtered||a.transferred||a.fattening);
     const label = a
       ? `<span class="fam-cow ${gone?'gone':''} ${(!gone && animalFlags(owner,a).oneYear)?'oneyear':''}" data-action="famGoto" data-id="${esc(id)}" data-key="${esc(id.replace(/\D/g,''))}" ${(!gone && animalFlags(owner,a).oneYear)?'title="1년1산"':''}>${idHtml(id)}${(()=>{ const rg=regOf(owner,a); return (rg&&rg!=='미등록')?`<span class="fam-reg r-${rg}">${rg}</span>`:''; })()}${(yr||a.sire)?`<span class="fam-sub">${[yr?yr+'년생':'', a.sire?'부 '+esc(a.sire):''].filter(Boolean).join(' · ')}</span>`:''}${st?`<span class="fam-st ${stCls(st)}">${esc(st)}</span>`:''}</span>`
       : `<span class="fam-cow ext" data-key="${esc(id.replace(/\D/g,''))}">${idHtml(id)}<span class="fam-sub">기록부에 없음</span></span>`;
@@ -3021,7 +3027,7 @@ function renderFamilyView(owner){
     .sort((x,y)=> (count(y)-count(x)) || x.localeCompare(y));
   const linked = new Set(); animals.forEach(a=>{ if((a.damId||'').trim()){ linked.add(a.animalId); linked.add(a.damId.trim()); } });
   prog.forEach((l,d)=>linked.add(d));
-  const noLink = animals.filter(a=>!linked.has(a.animalId) && !a.slaughtered);
+  const noLink = animals.filter(a=>!linked.has(a.animalId) && !a.slaughtered && !a.transferred);
   return `
     <div class="open-head"><h2>가계도</h2><span class="open-count">${roots.length}개 모계</span></div>
     <div style="font-size:12px;color:var(--ink-soft);margin:2px 0 8px;">개체정보의 "어미 개체번호"로 이어진다. 소를 누르면 개체별 화면, + 는 후대 도축 등급 추가.</div>
@@ -3100,7 +3106,7 @@ function abilityDetailHtml(owner,a){
 function renderAbilityView(owner){
   // 개체번호 세 번째 묶음(4자리)·네 번째 순으로 정렬 (예: 002 1390 8161 6 → 8161)
   const k3=(id)=>{ const p=(id||'').trim().split(/\s+/); return p.length>=3 ? (p[2]+' '+(p[3]||'')) : id; };
-  const animals=ownerAnimals().filter(a=>!a.fattening && !a.slaughtered).sort((a,b)=>k3(a.animalId).localeCompare(k3(b.animalId)));
+  const animals=ownerAnimals().filter(a=>!a.fattening && !a.slaughtered && !a.transferred).sort((a,b)=>k3(a.animalId).localeCompare(k3(b.animalId)));
   const rows=animals.map(a=>{
     const v=abilityGet(owner,a.animalId); const f=animalFlags(owner,a);
     const D=(field)=>`data-owner="${esc(owner)}" data-aid="${esc(a.animalId)}" data-field="${field}"`;
@@ -3391,7 +3397,7 @@ function renderPregCheckView(){
   const animals = ownerAnimals();
   const rows = [];
   animals.forEach(a => {
-    if(a.slaughtered) return;   // 도축 개체는 임신감정 화면에서 제외
+    if(a.slaughtered || a.transferred) return;   // 도축·양도 개체는 임신감정 화면에서 제외
     const allRecs = DATA.records.filter(r=>r.owner===UI.owner && r.animalId===a.animalId);
     const aiRecs = allRecs.filter(r=>r.aiDate).sort((x,y)=> sortKeyOf(y) - sortKeyOf(x));
     const sorted = allRecs.slice().sort((x,y)=> sortKeyOf(y) - sortKeyOf(x));
@@ -3575,7 +3581,7 @@ function renderPregCheckView(){
   return `
     <div class="panel">
       <div class="preg-summary five preg-five">
-        <div class="preg-stat fertilecol" title="16개월령을 넘었고 비육·도축이 아닌 소">
+        <div class="preg-stat fertilecol" title="16개월령을 넘었고 비육·도축·양도가 아닌 소">
           <div class="preg-stat-num">${fertileCowCount(UI.owner)}<span style="font-size:14px;font-weight:700;">두</span></div>
           <div class="preg-stat-label">가임암소</div>
         </div>
@@ -3688,7 +3694,7 @@ function fmtRange(from, to){
 }
 /* 초음파 없을 때: 마지막 분만 이후, 63일 이내의 발정일(또는 수정일=발정)로 오늘 주기일 추정 */
 function estrusBasedEst(animal, recs){
-  if(!recs || !recs.length || (animal && (animal.fattening || animal.slaughtered))) return null;
+  if(!recs || !recs.length || (animal && (animal.fattening || animal.slaughtered || animal.transferred))) return null;
   if(isCurrentlyPregnant(recs)) return null;
   const today = todayStr();
   const lastCalv = dateOnly((animal&&animal.lastCalving)||'') || latestCalvingDate(recs) || '';
@@ -3866,7 +3872,7 @@ function renderOpenView(){
     const recs = recordsOf(owner, a.animalId).sort((x,y)=> sortKeyOf(y)-sortKeyOf(x));
     // 차트 기록도 분만 기록도 하나도 없는 개체 → '기록 없음'으로 분리 (비육 제외)
     const hasCalvingRec = !!dateOnly(a.lastCalving||'') || (parseInt(a.parity,10) > 0);
-    if(a.slaughtered) return;
+    if(a.slaughtered || a.transferred) return;
     if(!a.fattening && recs.length===0 && !hasCalvingRec){ noRecord.push({ a }); return; }
     const st = shareAnimalStatus(owner, a).status;
     // 공태(빈 자궁) 대상: 미수정 + 비임신(재수정 대기). 임신중/비육전환/감정대기 제외
@@ -4554,7 +4560,7 @@ function openSyncBatchModal(owner, preset){
   UI.activeSyncProtocol = null;
   preset = preset || {};
   modalCtx = { type:'syncBatch', owner };
-  const animals = ownerAnimalsFor(owner).filter(a=>!a.fattening && !a.slaughtered).map(a=>{
+  const animals = ownerAnimalsFor(owner).filter(a=>!a.fattening && !a.slaughtered && !a.transferred).map(a=>{
     const st = shareAnimalStatus(owner, a);
     return Object.assign({ id:a.animalId, status:st.status, preg: st.status==='임신중' }, syncBatchInfo(owner, a));
   }).sort((a,b)=> (a.preg-b.preg) || a.id.localeCompare(b.id));
@@ -6171,6 +6177,7 @@ function shareAnimalStatus(owner, a){
   const recs = recordsOf(owner, a.animalId);
   if(isCurrentlyPregnant(recs)) return { status:'임신중', days:null };
   if(a.slaughtered) return { status:'도축', days:null };
+  if(a.transferred) return { status:'양도', days:null };
   if(a.fattening) return { status:'비육전환', days:null };
   if(calvedAfterPregnancy(recs)){                       // 분만 후 아직 재수정(새 AI) 전 → 임신감정 대상 아님(재수정 대기)
     const calv = [latestCalvingDate(recs), dateOnly(a.lastCalving||'')].filter(Boolean).sort().pop() || '';
@@ -6250,8 +6257,8 @@ function shareExpCalving(owner, a){
   return withCalv.length ? dateOnly(withCalv[0].expectedCalving) : null;
 }
 function buildSharePayload(owner){
-  const slaughteredIds = new Set(DATA.animals.filter(a=>a.owner===owner && a.slaughtered).map(a=>a.animalId));
-  const animals = DATA.animals.filter(a=>a.owner===owner && !a.slaughtered)
+  const slaughteredIds = new Set(DATA.animals.filter(a=>a.owner===owner && (a.slaughtered||a.transferred)).map(a=>a.animalId));
+  const animals = DATA.animals.filter(a=>a.owner===owner && !a.slaughtered && !a.transferred)
     .sort((a,b)=>a.animalId.localeCompare(b.animalId))
     .map(a=>{
       const s=shareAnimalStatus(owner,a); const f=animalFlags(owner,a);
@@ -6282,8 +6289,8 @@ function buildSharePayload(owner){
     .sort((a,b)=> a.date<b.date?-1:a.date>b.date?1:0);
   const progeny = (DATA.progeny||[]).filter(p=>p.owner===owner && p.damId && p.grade).map(p=>({ dam:p.damId, grade:p.grade }));
   // 가계도 전용: 도축된 소도 계보를 잇기 위해 보낸다 (다른 탭에는 안 나옴)
-  const famExtra = DATA.animals.filter(a=>a.owner===owner && a.slaughtered).map(a=>{ const rg=regOf(owner,a);
-    return { id:a.animalId, dam:(a.damId||'').trim(), by:a.birth?dateOnly(a.birth).slice(2,4):'', sire:a.sire||'', reg:(rg&&rg!=='미등록')?rg:'', fst:'도축', gone:true }; });
+  const famExtra = DATA.animals.filter(a=>a.owner===owner && (a.slaughtered||a.transferred)).map(a=>{ const rg=regOf(owner,a);
+    return { id:a.animalId, dam:(a.damId||'').trim(), by:a.birth?dateOnly(a.birth).slice(2,4):'', sire:a.sire||'', reg:(rg&&rg!=='미등록')?rg:'', fst:(a.slaughtered?'도축':'양도'), gone:true }; });
   return { owner, updatedAt: todayStr(), animals, schedule, vaccines, progeny, famExtra, fertile: fertileCowCount(owner) };
 }
 function shareViewerLink(owner){
@@ -6735,6 +6742,15 @@ const ACTIONS = {
     if(!a.slaughtered && !confirm(a.animalId+' 도축 처리할까요? 기록은 남고, 축주 화면·일정·통계에서만 빠져요.')) return;
     a.slaughtered = !a.slaughtered;
     toast(a.slaughtered ? '도축 처리했어요. 축주 화면에서 안 보여요.' : '도축을 취소했어요.');
+    saveState(); renderMain();
+  },
+  toggleTransfer: ds=>{
+    if(!isAdmin()) return noAdminToast();
+    const a = DATA.animals.find(x=>x.owner===UI.owner && x.animalId===ds.id);
+    if(!a) return;
+    if(!a.transferred && !confirm(a.animalId+' 양도 처리할까요? 기록은 남고, 축주 화면·일정·통계에서만 빠져요.')) return;
+    a.transferred = !a.transferred;
+    toast(a.transferred ? '양도 처리했어요. 축주 화면에서 안 보여요.' : '양도를 취소했어요.');
     saveState(); renderMain();
   },
   adjustAnimalNum: ds=>{
