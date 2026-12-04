@@ -2183,8 +2183,6 @@ window.KPN_DATA={"COEF":[[1.1755,449.774],[1.1705,95.229],[0.9216,12.766],[0.902
     return out;}
   // 저평가 판정: 형질별로 유의미하게 벗어난 개수. 2개 이상 같은 방향이면 저평가/고평가
   var THR=[15,5,1.5,0.5]; // 도체중·단면적·등지방·근내 유의미 임계(실측 노이즈 고려)
-  var BLEND_K=20; // 기대값: 예측 + n/(n+K)*(실측-예측). 근내 기준 추정값(소간 분산 0.11, 개체 분산 2.08)
-  function blendOf(rec,out){var e=[],has=!!(rec.act&&rec.n>0),w=has?rec.n/(rec.n+BLEND_K):0;for(var i=0;i<4;i++){e.push(has?out[i].pred+w*(rec.act[i]-out[i].pred):out[i].pred);}return {e:e,has:has};}
   var SHRINK_K=10; // 후대검정 신뢰도 상수: n/(n+K), h²=0.3~0.5 기준 K≈8~12 -> 10 채택
   function signalOf(rec,out){
     if(!rec.act) return null;
@@ -2220,9 +2218,8 @@ window.KPN_DATA={"COEF":[[1.1755,449.774],[1.1705,95.229],[0.9216,12.766],[0.902
     +'<div id="kpnCmp"></div>'
     +'<div style="margin-top:14px;font-size:11px;color:var(--ink-soft);line-height:1.6;background:var(--surface-alt);border-radius:8px;padding:10px 12px;">'
     +'※ 예측 = 회귀식(EPD→실측, 274두 적합, 세대 보정 포함) + 아비·외조부 계통의 잔차 평균(두수 가중). 자기 후대가 있어도 예측엔 넣지 않는다. 근내는 최근 조회 기준에 맞춰 0.2점 올렸다.<br>'
-    +'※ 기대값 = 예측 + 두수÷(두수+20)×(실측−예측). 후대가 적으면 예측 쪽, 많으면 실측 쪽에 가깝다. 1++ 확률도 기대 근내로 환산한다.<br>'
     +'※ 정확도(실측 있는 소 검증): 후대 100두 이상인 소는 도체중 ±8.7kg·등심 ±2.0㎠·등지방 ±0.67mm·근내 ±0.27. 후대가 적은 최근 소는 도체중 ±10.5kg·등심 ±3.9㎠·등지방 ±1.1mm·근내 ±0.43(실측 평균 자체가 흔들린다). 등심은 실측이 예측보다 높게 나오는 경향.<br>※ 후대 100두 미만이고 등급 분포를 넣지 않은 소 121두는 기준이 달라 보여 식을 맞출 때 뺐다(값은 그대로 보인다).<br>'
-    +'※ 1++ 확률 = 기대 근내지방도에서 환산(실측 23두 묶음 적합: 근내 6.7점 ≈ 50%, 7.5 ≈ 70%, 8.0 ≈ 80%).'
+    +'※ 1++ 확률 = 예측 근내지방도에서 환산(실측 23두 묶음 적합: 근내 6.7점 ≈ 50%, 7.5 ≈ 70%, 8.0 ≈ 80%).'
     +'</div></div>';
   };
 
@@ -2240,14 +2237,13 @@ window.KPN_DATA={"COEF":[[1.1755,449.774],[1.1705,95.229],[0.9216,12.766],[0.902
       var grd=[];for(var i=0;i<4;i++){grd.push((rec.grd&&rec.grd[i]&&rec.grd[i]!=='-')?rec.grd[i]:gradeOf(i,rec.epd[i]));}
       var sig=signalOf(rec,out);
       var warn=(nA(grd)>=3 && sig!=null && sig.v===-1 && rec.n>=15);
-      var bl=blendOf(rec,out);
-      cols.push({kpn:k,rec:rec,out:out,grd:grd,sig:sig,warn:warn,exp:bl.e,hasAct:bl.has});
+      cols.push({kpn:k,rec:rec,out:out,grd:grd,sig:sig,warn:warn});
     });
     var active=cols.filter(function(c){return c&&!c.missing;});
     if(active.length===0){cmp.innerHTML='<div style="font-size:13px;color:var(--ink-soft);padding:10px 2px;">위에 정액번호(KPN)를 입력하세요. 예: 1614, 1655, 1642</div>';return;}
     var bestIdx=[];
     for(var i=0;i<4;i++){var bi=-1,bv=null;
-      cols.forEach(function(c,ci){if(!c||c.missing)return;var v=c.exp[i];
+      cols.forEach(function(c,ci){if(!c||c.missing)return;var v=c.out[i].pred;
         if(bv==null||(BETTER[i]===1?v>bv:v<bv)){bv=v;bi=ci;}});bestIdx.push(bi);}
     var H='<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;background:var(--surface);border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.05);font-size:13px;">';
     H+='<thead><tr style="background:var(--primary);color:#fff;"><th style="padding:9px 6px;text-align:left;font-size:11.5px;">항목</th>';
@@ -2276,18 +2272,18 @@ window.KPN_DATA={"COEF":[[1.1755,449.774],[1.1705,95.229],[0.9216,12.766],[0.902
         if(!c||c.missing){H+=cell('');return;}
         var o=c.out[i];var isBest=(bestIdx[i]===ci);
         var adjtxt=Math.abs(o.adj)>=0.05?('<div style="font-size:9.5px;color:'+(o.adj>=0?'var(--primary-dark)':'var(--notpregnant-bg)')+';">계통 '+(o.adj>=0?'+':'')+f(o.adj,1)+'</div>'):'';
-        var acttxt=c.rec.act?('<div style="font-size:10px;color:var(--ink-soft);">'+(c.hasAct?'예측 '+f(o.pred,1)+' · ':'')+'실측 '+f(c.rec.act[i],1)+'</div>'):'';
-        var main='<div style="font-weight:'+(isBest?'800':'600')+';font-size:16px;color:'+(isBest?'var(--primary-dark)':'var(--ink)')+';">'+f(c.exp[i],1)+'</div>';
+        var acttxt=c.rec.act?('<div style="font-size:10px;color:var(--ink-soft);">실측 '+f(c.rec.act[i],1)+'</div>'):'';
+        var main='<div style="font-weight:'+(isBest?'800':'600')+';font-size:16px;color:'+(isBest?'var(--primary-dark)':'var(--ink)')+';">'+f(o.pred,1)+'</div>';
         H+=cell(main+adjtxt+acttxt,isBest);
       });
       H+='</tr>';
     }
-    // 기대 1++ 확률 (기대 근내 → 로지스틱 환산) + 실측 분포
-    H+='<tr style="border-bottom:1px solid var(--line);background:var(--surface-alt);"><td style="padding:9px 6px;font-weight:700;font-size:12px;">기대 1++ 확률<div style="font-size:9.5px;color:var(--ink-soft);font-weight:500;">1+ 이상</div></td>';
-    (function(){ var bi=-1,bv=-1; cols.forEach(function(c,ci){ if(!c||c.missing) return; var v=c.exp[3]; if(v>bv){bv=v;bi=ci;} });
+    // 예측 1++ 확률 (예측 근내 → 로지스틱 환산) + 실측 분포
+    H+='<tr style="border-bottom:1px solid var(--line);background:var(--surface-alt);"><td style="padding:9px 6px;font-weight:700;font-size:12px;">예측 1++ 확률<div style="font-size:9.5px;color:var(--ink-soft);font-weight:500;">1+ 이상</div></td>';
+    (function(){ var bi=-1,bv=-1; cols.forEach(function(c,ci){ if(!c||c.missing) return; var v=c.out[3].pred; if(v>bv){bv=v;bi=ci;} });
       cols.forEach(function(c,ci){
         if(!c||c.missing){H+=cell('');return;}
-        var m=c.exp[3]; var p1=1/(1+Math.exp(-(1.075*m-7.245))), p2=1/(1+Math.exp(-(1.347*m-7.853)));
+        var m=c.out[3].pred; var p1=1/(1+Math.exp(-(1.075*m-7.245))), p2=1/(1+Math.exp(-(1.347*m-7.853)));
         var act=''; if(c.rec.gq){ var q=c.rec.gq, tot=q.reduce(function(x,y){return x+y;},0); if(tot) act='<div style="font-size:10px;color:var(--ink-soft);">실측 '+Math.round(q[0]/tot*100)+'% ('+tot+'두)</div>'; }
         H+=cell('<div style="font-weight:'+(bi===ci?'800':'600')+';font-size:16px;color:'+(bi===ci?'var(--primary-dark)':'var(--ink)')+';">'+Math.round(p1*100)+'%</div><div style="font-size:10.5px;color:var(--ink-soft);">1+↑ '+Math.round(p2*100)+'%</div>'+act, bi===ci);
       }); })();
@@ -2316,7 +2312,7 @@ window.KPN_DATA={"COEF":[[1.1755,449.774],[1.1705,95.229],[0.9216,12.766],[0.902
       H+=cell('<span style="font-size:12px;">'+t+'</span>');});
     H+='</tr>';
     H+='</tbody></table></div>';
-    H+='<div style="font-size:10.5px;color:var(--ink-soft);margin-top:6px;">큰 숫자 = 기대 후대성적(후대가 있으면 예측과 실측을 두수만큼 섞은 값, 없으면 예측) · 초록 = 형질별 최고 · 작은 글씨 = 계통 보정분, 순수 예측, 실측 · * 후대 300두 미만</div>';
+    H+='<div style="font-size:10.5px;color:var(--ink-soft);margin-top:6px;">큰 숫자 = 예측 후대성적(EPD+계통) · 초록 = 형질별 최고 · 작은 글씨 = 계통 보정분과 실측 · * 후대 300두 미만</div>';
     cmp.innerHTML=H;
   }
 
