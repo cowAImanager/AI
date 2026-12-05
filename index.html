@@ -1310,6 +1310,15 @@ details.opt-section summary{cursor:pointer;font-size:12.5px;font-weight:700;colo
   .info-panel.pedigree .info-row.cols3 .field .val{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   /* 번식정보 라벨-값 행 */
   .pair-grid > .field:nth-child(3){margin-left:0;}
+  /* 번식정보(폰): 라벨 폭을 고정해 값이 세로로 줄 맞게, 번식 상태는 한 줄 전체 */
+  .breeding-grid.pair-grid > .field > label{flex:0 0 92px;width:92px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .breeding-grid.pair-grid > .field:nth-child(even):not(.cycle-field):not(.status-field) > label,
+  .breeding-grid.pair-grid > .field.diff-field > label{flex-basis:62px;width:62px;}
+  .breeding-grid.pair-grid > .field.diff-field{order:2;}
+  .breeding-grid.pair-grid > .field.cycle-field{order:3;}
+  .breeding-grid.pair-grid > .field.status-field{order:4;grid-column:1/-1;}
+  .breeding-grid.pair-grid > .field.status-field > .val{display:flex;flex-wrap:wrap;align-items:center;gap:5px;}
+  .breeding-grid .inline-edit.sel{max-width:100%;}
   .kv2-row{padding:7px 0;min-height:34px;gap:10px;}
   .kv2-label{font-size:12px;}
   .kv2-val{font-size:13.5px;}
@@ -2660,10 +2669,10 @@ function renderAnimalView(){
                 ? `<input type="text" inputmode="numeric" class="inline-edit num" data-id="${esc(a.animalId)}" data-animal-field="cycleLength" value="${esc(a.cycleLength||'21')}"> <span class="kv2-unit">일</span>`
                 : (a.cycleLength?esc(a.cycleLength)+'일':(esc(lastNonEmpty(recs,'expectedCycle'))||'—'))}</div></div>
               <div class="field cycle-field"><label>오늘 발정주기 (추정)</label><div class="val">${cycleTodayHtml(a, recs)}</div></div>
-              <div class="field"><label>수정 난이도</label><div class="val">${isAdmin()
+              <div class="field diff-field"><label>수정 난이도</label><div class="val">${isAdmin()
                 ? `<select class="inline-edit sel" data-id="${esc(a.animalId)}" data-animal-field="aiDifficulty"><option value="">선택 안 함</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${String(a.aiDifficulty)===String(n)?'selected':''}>${'★'.repeat(n)} ${n}</option>`).join('')}</select>`
                 : difficultyStars(a.aiDifficulty)}${a.aiDifficultyNote?`<div class="kv2-note">${esc(a.aiDifficultyNote)}</div>`:''}</div></div>
-              <div class="field"><label>번식 상태</label><div class="val">${a.slaughtered
+              <div class="field status-field"><label>번식 상태</label><div class="val">${a.slaughtered
                 ? `<span class="fatten-badge slaughter">도축됨</span>${isAdmin()?` <button class="btn secondary small" data-action="toggleSlaughter" data-id="${esc(a.animalId)}">복귀</button>`:''}`
                 : a.transferred
                 ? `<span class="fatten-badge transfer">양도됨</span>${isAdmin()?` <button class="btn secondary small" data-action="toggleTransfer" data-id="${esc(a.animalId)}">복귀</button>`:''}`
