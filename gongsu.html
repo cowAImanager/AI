@@ -2217,7 +2217,7 @@ window.KPN_DATA={"COEF":[[1.1421,451.018],[1.1429,95.625],[0.9488,12.745],[0.929
     +'<div id="kpnFavBar" style="margin-bottom:14px;"></div>'
     +'<div id="kpnCmp"></div>'
     +'<div style="margin-top:14px;font-size:11px;color:var(--ink-soft);line-height:1.6;background:var(--surface-alt);border-radius:8px;padding:10px 12px;">'
-    +'※ 예측 = 회귀식(EPD→실측, 331두 적합, 세대 보정 포함) + 아비·외조부 계통의 잔차 평균(두수 가중). 자기 후대가 있어도 예측엔 넣지 않는다.<br>'
+    +'※ 예측 = 회귀식(EPD→실측, 331두 적합, 세대 보정 포함) + 아비·외조부 계통의 잔차 평균(두수 가중). 자기 후대가 있어도 예측엔 넣지 않는다.<br>※ 기대 = 예측 + 비중 × (실측 − 예측). 비중은 후대두수 ÷ (후대두수 + K)이고 K는 도체중 28·등심 27·등지방 28·근내 19다(후대 20두면 약 절반, 100두면 약 80%를 실측에서 가져온다). 후대가 없는 소는 기대가 예측과 같아 표시하지 않는다.<br>'
     +'※ 정확도(실측 있는 소 검증): 후대가 적은 최근 소 기준 평균 오차는 도체중 12.9kg·등심 3.6㎠·등지방 1.1mm·근내 0.42다. 후대 100두 이상인 소는 8.5kg·2.0㎠·0.66mm·0.27인데, 식을 맞춘 소들이라 조금 후하게 나온 값이다.<br>※ 후대 100두 미만이고 등급 분포를 넣지 않은 소 84두는 기준이 달라 보여 식을 맞출 때 뺐다(값은 그대로 보인다).<br>'
     +'※ 1++ 확률 = 예측 근내지방도에서 환산(등급 분포가 있는 109두로 확인: 근내 6.7점 ≈ 50%, 7.5 ≈ 70%, 8.0 ≈ 80%. 소 한 마리로는 평균 5%p쯤 어긋난다).'
     +'<details style="margin-top:8px;"><summary style="font-weight:700;cursor:pointer;">체척 읽는 법</summary><div style="margin-top:6px;line-height:1.7;">'
@@ -2269,6 +2269,10 @@ window.KPN_DATA={"COEF":[[1.1421,451.018],[1.1429,95.625],[0.9488,12.745],[0.929
       Object.keys(V).forEach(function(key){ var a=V[key].slice().sort(function(x,y){return x-y;}); if(a.length<20) return;
         TOP[key]=LOW[key]?[a[Math.floor((a.length-1)*0.2)],-1]:[a[Math.ceil((a.length-1)*0.8)],1]; });
     })(); window.__kpnTopThr=TOP; }
+    /* 다음 후대 기대 = 예측 + 후대두수/(후대두수+K) × (실측 − 예측). 후대 10두 이상이고 식 학습에 쓴 소만 */
+    var BK=[28,27,28,19], BSD=[10.3,2.67,0.84,0.36];
+    function expOf(c,i){ var r=c.rec; if(!r.act||!(r.n>=10)) return null; if(window.KPN_DATA.EXC&&window.KPN_DATA.EXC[c.kpn]) return null;
+      var p=c.out[i].pred, w=r.n/(r.n+BK[i]); return {v:p+w*(r.act[i]-p), d:w*(r.act[i]-p), w:w}; }
     function tm(key,v){ var t=TOP[key]; if(!t||v==null||isNaN(v)) return ''; return ((t[1]===1&&v>=t[0])||(t[1]===-1&&v<=t[0]))?'<span style="color:#C77700;font-size:9px;font-weight:800;vertical-align:1px;"> ▲</span>':''; }
     var H='<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;background:var(--surface);border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.05);font-size:13px;">';
     H+='<thead><tr style="background:var(--primary);color:#fff;"><th style="padding:9px 6px;text-align:left;font-size:11.5px;">항목</th>';
@@ -2299,7 +2303,10 @@ window.KPN_DATA={"COEF":[[1.1421,451.018],[1.1429,95.625],[0.9488,12.745],[0.929
         var adjtxt=Math.abs(o.adj)>=0.05?('<div style="font-size:9.5px;color:'+(o.adj>=0?'var(--primary-dark)':'var(--notpregnant-bg)')+';">계통 '+(o.adj>=0?'+':'')+f(o.adj,1)+'</div>'):'';
         var acttxt=c.rec.act?('<div style="font-size:10px;color:var(--ink-soft);">실측 '+f(c.rec.act[i],1)+tm('a'+i,c.rec.act[i])+'</div>'):'';
         var main='<div style="font-weight:'+(isBest?'800':'600')+';font-size:16px;color:'+(isBest?'var(--primary-dark)':'var(--ink)')+';">'+f(o.pred,1)+tm('p'+i,o.pred)+'</div>';
-        H+=cell(main+adjtxt+acttxt,isBest);
+        var ex=expOf(c,i), exptxt='';
+        if(ex){ var good=(BETTER[i]===1?ex.d>0:ex.d<0), bigd=Math.abs(ex.d)>=1.5*BSD[i];
+          exptxt='<div style="font-size:10.5px;font-weight:700;color:'+(bigd?(good?'#C77700':'var(--notpregnant-bg)'):'var(--ink)')+';">기대 '+f(ex.v,1)+(bigd?(good?' ⬆':' ⬇'):'')+'</div>'; }
+        H+=cell(main+adjtxt+acttxt+exptxt,isBest);
       });
       H+='</tr>';
     }
@@ -2310,7 +2317,8 @@ window.KPN_DATA={"COEF":[[1.1421,451.018],[1.1429,95.625],[0.9488,12.745],[0.929
         if(!c||c.missing){H+=cell('');return;}
         var m=c.out[3].pred; var p1=1/(1+Math.exp(-(1.075*m-7.245))), p2=1/(1+Math.exp(-(1.347*m-7.853)));
         var act=''; if(c.rec.gq){ var q=c.rec.gq, tot=q.reduce(function(x,y){return x+y;},0); if(tot) act='<div style="font-size:10px;color:var(--ink-soft);">실측 '+Math.round(q[0]/tot*100)+'% ('+tot+'두)</div>'; }
-        H+=cell('<div style="font-weight:'+(bi===ci?'800':'600')+';font-size:16px;color:'+(bi===ci?'var(--primary-dark)':'var(--ink)')+';">'+Math.round(p1*100)+'%'+tm('p3',m)+'</div><div style="font-size:10.5px;color:var(--ink-soft);">1+↑ '+Math.round(p2*100)+'%</div>'+act, bi===ci);
+        var ex3=expOf(c,3), exq=''; if(ex3){ var pe=1/(1+Math.exp(-(1.075*ex3.v-7.245))); exq='<div style="font-size:10.5px;font-weight:700;color:'+(Math.abs(ex3.d)>=1.5*BSD[3]?(ex3.d>0?'#C77700':'var(--notpregnant-bg)'):'var(--ink)')+';">기대 '+Math.round(pe*100)+'%</div>'; }
+        H+=cell('<div style="font-weight:'+(bi===ci?'800':'600')+';font-size:16px;color:'+(bi===ci?'var(--primary-dark)':'var(--ink)')+';">'+Math.round(p1*100)+'%'+tm('p3',m)+'</div><div style="font-size:10.5px;color:var(--ink-soft);">1+↑ '+Math.round(p2*100)+'%</div>'+act+exq, bi===ci);
       }); })();
     H+='</tr>';
     // 예측 근거(신뢰도): 아비·외조부 계통 두수
@@ -2362,7 +2370,7 @@ window.KPN_DATA={"COEF":[[1.1421,451.018],[1.1429,95.625],[0.9488,12.745],[0.929
       sec('18개월 자손 평균 체척','cm',function(m){return m[4]?grid(BN.map(function(x,i){return [x,m[4][i]+tm('m'+i,m[4][i])];})):none;},true);
     })();
     H+='</tbody></table></div>';
-    H+='<div style="font-size:10.5px;color:var(--ink-soft);margin-top:6px;">큰 숫자 = 예측 후대성적(EPD+계통) · 초록 = 형질별 최고 · <span style="color:#C77700;font-weight:800;">▲</span> = KPN 1600번 이후 소들 가운데 상위 20%(등지방은 얇은 쪽 20%) · 작은 글씨 = 계통 보정분과 실측 · * 후대 300두 미만 · 신뢰도의 계통 두수는 자기 후대를 뺀 값 · 유전능력·검정성적은 한우개량사업소 조회값(2026-12-05)</div>';
+    H+='<div style="font-size:10.5px;color:var(--ink-soft);margin-top:6px;">큰 숫자 = 예측 후대성적(EPD+계통) · 초록 = 형질별 최고 · <span style="color:#C77700;font-weight:800;">▲</span> = KPN 1600번 이후 소들 가운데 상위 20%(등지방은 얇은 쪽 20%) · 작은 글씨 = 계통 보정분과 실측 · <b>기대</b> = 다음 후대 기대값(예측에서 출발해 후대가 쌓인 만큼 실측 쪽으로 옮긴 값, 후대 10두 이상) · <span style="color:#C77700;font-weight:800;">⬆</span>/<span style="color:var(--notpregnant-bg);font-weight:800;">⬇</span> = 실측이 예측을 크게 벗어나 식이 놓친 소 · * 후대 300두 미만 · 신뢰도의 계통 두수는 자기 후대를 뺀 값 · 유전능력·검정성적은 한우개량사업소 조회값(2026-12-05)</div>';
     cmp.innerHTML=H;
   }
 
