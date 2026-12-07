@@ -1726,7 +1726,24 @@ window.__cloudReady = (async () => {
       return d.json || null;
     };
     window.__cloud = {
-      async get(){ const snap = await ref.get(); return snap.exists ? readAll(snap.data()) : null; },
+      async get(){
+        /* 문서가 정말 없을 때만 null(빈 저장소). 문서는 있는데 조각이 안 맞으면 몇 번 다시 읽고, 그래도 안 되면 오류를 던진다.
+           (예전에는 이 경우도 null이라 '최초 실행'으로 오인해 시드로 덮어쓸 수 있었다) */
+        for(let t=0;t<5;t++){
+          const snap = await ref.get({source:'server'});
+          if(!snap.exists) return null;
+          const j = await readAll(snap.data());
+          if(j) return j;
+          await new Promise(r=>setTimeout(r,900));
+        }
+        throw new Error('cloud-state-unreadable');
+      },
+      async rawParts(){   /* 복구용: 저장소에 남아 있는 조각을 있는 그대로 읽는다 */
+        const out={ state:null, parts:[] }; const s0=await ref.get(); out.state = s0.exists ? s0.data() : null;
+        let miss=0;
+        for(let i=0;i<60 && miss<4;i++){ const p=await col.doc('state_p'+i).get(); if(!p.exists){ miss++; continue; } miss=0; const d=p.data(); out.parts.push({ idx:i, updatedAt:d.updatedAt, len:(d.json||'').length, json:d.json||'' }); }
+        return out;
+      },
       async set(jsonStr, ts){
         const parts = splitJson(jsonStr);
         const batch = db.batch();
@@ -1812,6 +1829,18 @@ async function loadState(){
   }
 }
 let SAVE_LOCKED = false;   // 불러오기 실패 시 켜짐 — 시드로 실제 저장소를 덮어쓰지 않도록 잠금
+let LOADED_COUNTS = null;  // 마지막으로 불러오거나 저장한 자료의 크기 — 갑자기 크게 줄어든 자료를 저장하려 하면 확인을 받는다
+const AUTOBAK_KEY = STORAGE_KEY + '_autobak';
+function localAutoBak(payload){   /* 이 기기에 최근 자료를 한 벌 보관(하루가 바뀌면 전날 것을 _prev로) */
+  try{
+    const day = todayStr(); let meta={}; try{ meta=JSON.parse(localStorage.getItem(AUTOBAK_KEY+'_meta')||'{}'); }catch(e){}
+    const cur = localStorage.getItem(AUTOBAK_KEY);
+    if(cur && payload.length < cur.length*0.5) return;          // 갑자기 절반 아래로 줄어든 자료로는 보관본을 덮지 않는다
+    if(cur && meta.day && meta.day!==day){ try{ localStorage.setItem(AUTOBAK_KEY+'_prev', cur); meta.prevDay=meta.day; }catch(e){ try{ localStorage.removeItem(AUTOBAK_KEY+'_prev'); }catch(_){} } }
+    localStorage.setItem(AUTOBAK_KEY, payload); meta.day=day; meta.at=Date.now(); localStorage.setItem(AUTOBAK_KEY+'_meta', JSON.stringify(meta));
+  }catch(e){ /* 용량 부족 등은 조용히 넘어간다 */ }
+}
+function downloadText(name, text){ const blob=new Blob([text],{type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); }
 async function saveState(){
   if(SAVE_LOCKED){ console.warn('저장 잠금 상태 — 쓰기 건너뜀'); return; }
   // 클라우드에서는 주인(구글 로그인)만 쓰기 가능 — 아니면 조용히 건너뜀(서버 규칙이 최종 차단)
@@ -1821,9 +1850,14 @@ async function saveState(){
     if(STORAGE_MODE==='claude'){
       await window.storage.set(STORAGE_KEY, payload);
     } else if(STORAGE_MODE==='cloud'){
+      if(LOADED_COUNTS){ const na=(DATA.animals||[]).length, nr=(DATA.records||[]).length;
+        if((LOADED_COUNTS.a>=20 && na<LOADED_COUNTS.a*0.5) || (LOADED_COUNTS.r>=50 && nr<LOADED_COUNTS.r*0.5)){
+          if(!confirm('저장하려는 자료가 방금까지의 자료보다 크게 줄었어요.\n개체 '+LOADED_COUNTS.a+' → '+na+', 기록 '+LOADED_COUNTS.r+' → '+nr+'\n정말 이대로 저장할까요? (취소하면 저장하지 않습니다)')){ toast('저장하지 않았어요.'); return; }
+        } }
       lastLocalWriteTs = Math.max(Date.now(), lastLocalWriteTs+1);
       OWN_WRITE_TS.add(lastLocalWriteTs); if(OWN_WRITE_TS.size>50){ OWN_WRITE_TS.delete(OWN_WRITE_TS.values().next().value); }
       await window.__cloud.set(payload, lastLocalWriteTs);
+      LOADED_COUNTS = { a:(DATA.animals||[]).length, r:(DATA.records||[]).length }; localAutoBak(payload);
     } else {
       localStorage.setItem(STORAGE_KEY, payload);
     }
@@ -1837,6 +1871,7 @@ function subscribeRemoteIfNeeded(){
     try{
       const incoming = JSON.parse(json);
       DATA = incoming;
+      LOADED_COUNTS = { a:(DATA.animals||[]).length, r:(DATA.records||[]).length }; localAutoBak(json);
       sanitizeData();
       DATA.owners.forEach(ensureOwnerMeta);
       if(!DATA.owners.includes(UI.owner)) UI.owner = DATA.owners[0];
@@ -6043,6 +6078,9 @@ function openBackupModal(){
       <div style="display:flex;flex-direction:column;gap:10px;">
         <button class="btn" data-action="exportData">${svgIcon('arrowDown',15)} 백업 내보내기 (JSON 다운로드)</button>
         <button class="btn secondary" data-action="importData">${svgIcon('arrowUp',15)} 백업 가져오기 (현재 데이터 교체)</button>
+        ${(()=>{ let m={}; try{ m=JSON.parse(localStorage.getItem(AUTOBAK_KEY+'_meta')||'{}'); }catch(e){} const has=!!localStorage.getItem(AUTOBAK_KEY), hasP=!!localStorage.getItem(AUTOBAK_KEY+'_prev');
+          return (has?`<button class="btn secondary" data-action="dlAutoBak" data-which="cur">🗂 이 기기 자동 보관본 내려받기 (${esc(m.day||'')})</button>`:'')+(hasP?`<button class="btn secondary" data-action="dlAutoBak" data-which="prev">🗂 이 기기 전날 보관본 내려받기 (${esc(m.prevDay||'')})</button>`:''); })()}
+        <button class="btn secondary" data-action="dlRawParts">🧯 클라우드에 남은 원본 조각 내려받기 (복구용)</button>
         <button class="btn secondary" data-action="openBulkAdd">＋ 개체 일괄 추가 (번호·출생일 붙여넣기)</button>
         <button class="btn secondary" data-action="bioManage">${bioLoad()?'🙂 이 기기 Face ID/지문 입장 해제':'🙂 이 기기에 Face ID/지문 입장 등록'}</button>
       </div>
@@ -6712,6 +6750,8 @@ const ACTIONS = {
   bioManage: async ()=>{ if(!bioSupported()){ toast('이 브라우저/주소(https)에선 생체 인증을 쓸 수 없어요.'); return; } if(bioLoad()){ if(confirm('이 기기의 Face ID/지문 입장을 해제할까요?')){ bioClear(); toast('해제했어요.'); openBackupModal(); } } else { const r=await bioRegister(); toast(r.ok?'등록했어요. 다음 입장부터 Face ID/지문이 떠요.':'등록 실패: '+r.msg); if(r.ok) openBackupModal(); } },
   bulkAddApply: ()=>bulkAddApply(),
   exportData: ()=>exportData(),
+  dlAutoBak: (ds)=>{ const k=AUTOBAK_KEY+(ds.which==='prev'?'_prev':''); const v=localStorage.getItem(k); if(!v){ toast('보관본이 없어요.'); return; } downloadText('번식기록부_자동보관_'+(ds.which==='prev'?'전날':'최근')+'.json', v); },
+  dlRawParts: async ()=>{ if(!window.__cloud||!window.__cloud.rawParts){ toast('클라우드 연결이 없어요.'); return; } try{ const r=await window.__cloud.rawParts(); downloadText('클라우드_원본조각_'+todayStr()+'.json', JSON.stringify(r)); toast('조각 '+r.parts.length+'개를 내려받았어요.'); }catch(e){ console.error(e); toast('조각을 읽지 못했어요.'); } },
   importData: ()=>document.getElementById('import-file-input')?.click(),
   openAllSchedule: ()=>openAllSchedule(),
   setView: ds=>{ UI.view=ds.view; render(); },
@@ -7067,8 +7107,9 @@ async function init(){
   } else {
     // 저장소가 정말 비어있음(최초 실행) → 시드 저장 OK
     DATA = buildInitial();
-    await saveState();
+    if(STORAGE_MODE!=='cloud') await saveState();   // 클라우드는 자동으로 시드를 쓰지 않는다(덮어쓰기 사고 방지)
   }
+  if(stored){ LOADED_COUNTS = { a:(DATA.animals||[]).length, r:(DATA.records||[]).length }; try{ localAutoBak(JSON.stringify(DATA)); }catch(e){} }
   DATA.owners.forEach(ensureOwnerMeta);
   const sanitized = sanitizeData();                 // 오류 날짜(1900 등) 자동 정리
   if(sanitized && !SAVE_LOCKED){ try{ await saveState(); }catch(e){ console.error('정리 저장 실패', e); } }
