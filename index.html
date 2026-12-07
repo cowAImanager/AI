@@ -1738,6 +1738,27 @@ window.__cloudReady = (async () => {
         }
         throw new Error('cloud-state-unreadable');
       },
+      /* 하루 첫 저장 직전에, 그때까지의 클라우드 자료를 사본 칸(bak0~bak2, 3칸 돌려쓰기)에 복사해 둔다 */
+      async backupDaily(day){
+        const mref=col.doc('bak_meta'); const ms=await mref.get(); const m=ms.exists?ms.data():{};
+        if(m.lastDay===day) return 'done';
+        const s0=await ref.get({source:'server'}); if(!s0.exists) return 'empty';
+        const d=s0.data(); if(!(d.parts>0)) return 'old';
+        const snaps=await Promise.all(Array.from({length:d.parts},(_,i)=>col.doc('state_p'+i).get({source:'server'})));
+        if(snaps.some(x=>!x.exists || x.data().updatedAt!==d.updatedAt)) return 'busy';
+        const js=snaps.map(x=>x.data().json||''); const len=js.reduce((a,b)=>a+b.length,0);
+        if(m.lastLen && len < m.lastLen*0.5) return 'small';     // 갑자기 절반 아래로 줄어든 자료는 사본으로 남기지 않는다(좋은 사본을 지키려고)
+        const slot=(((m.slot===undefined?-1:m.slot)+1)%3);
+        const batch=db.batch();
+        js.forEach((j,i)=>batch.set(col.doc('bak'+slot+'_p'+i),{ json:j, idx:i, srcUpdatedAt:d.updatedAt }));
+        batch.set(col.doc('bak'+slot),{ madeDay:day, srcUpdatedAt:d.updatedAt, parts:js.length, len:len });
+        batch.set(mref,{ lastDay:day, slot:slot, lastLen:len });
+        await batch.commit(); return 'ok';
+      },
+      async listBackups(){ const out=[]; for(let k=0;k<3;k++){ const b=await col.doc('bak'+k).get(); if(b.exists) out.push(Object.assign({slot:k},b.data())); } return out.sort((a,b)=>(b.srcUpdatedAt||0)-(a.srcUpdatedAt||0)); },
+      async getBackup(slot){ const b=await col.doc('bak'+slot).get(); if(!b.exists) return null; const d=b.data();
+        const snaps=await Promise.all(Array.from({length:d.parts},(_,i)=>col.doc('bak'+slot+'_p'+i).get()));
+        if(snaps.some(x=>!x.exists || x.data().srcUpdatedAt!==d.srcUpdatedAt)) return null; return snaps.map(x=>x.data().json).join(''); },
       async rawParts(){   /* 복구용: 저장소에 남아 있는 조각을 있는 그대로 읽는다 */
         const out={ state:null, parts:[] }; const s0=await ref.get(); out.state = s0.exists ? s0.data() : null;
         let miss=0;
@@ -1829,6 +1850,7 @@ async function loadState(){
   }
 }
 let SAVE_LOCKED = false;   // 불러오기 실패 시 켜짐 — 시드로 실제 저장소를 덮어쓰지 않도록 잠금
+let CLOUD_BAK_DAY = '';     // 오늘 클라우드 사본을 확인한 날짜
 let LOADED_COUNTS = null;  // 마지막으로 불러오거나 저장한 자료의 크기 — 갑자기 크게 줄어든 자료를 저장하려 하면 확인을 받는다
 const AUTOBAK_KEY = STORAGE_KEY + '_autobak';
 function localAutoBak(payload){   /* 이 기기에 최근 자료를 한 벌 보관(하루가 바뀌면 전날 것을 _prev로) */
@@ -1854,6 +1876,7 @@ async function saveState(){
         if((LOADED_COUNTS.a>=20 && na<LOADED_COUNTS.a*0.5) || (LOADED_COUNTS.r>=50 && nr<LOADED_COUNTS.r*0.5)){
           if(!confirm('저장하려는 자료가 방금까지의 자료보다 크게 줄었어요.\n개체 '+LOADED_COUNTS.a+' → '+na+', 기록 '+LOADED_COUNTS.r+' → '+nr+'\n정말 이대로 저장할까요? (취소하면 저장하지 않습니다)')){ toast('저장하지 않았어요.'); return; }
         } }
+      if(CLOUD_BAK_DAY!==todayStr() && window.__cloud.backupDaily){ const _d=todayStr(); try{ const r=await window.__cloud.backupDaily(_d); if(r!=='busy') CLOUD_BAK_DAY=_d; }catch(e){ console.warn('클라우드 사본 실패', e); CLOUD_BAK_DAY=_d; } }
       lastLocalWriteTs = Math.max(Date.now(), lastLocalWriteTs+1);
       OWN_WRITE_TS.add(lastLocalWriteTs); if(OWN_WRITE_TS.size>50){ OWN_WRITE_TS.delete(OWN_WRITE_TS.values().next().value); }
       await window.__cloud.set(payload, lastLocalWriteTs);
@@ -1898,7 +1921,7 @@ function appVersionLabel(){
   const d = new Date(document.lastModified);
   if(isNaN(d.getTime())) return 'v-';
   const p = n => String(n).padStart(2,'0');
-  return `v${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}·분할저장`;
+  return `v${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}·안전저장`;
 }
 function svgIcon(name, size){
   const P = {
@@ -6080,6 +6103,7 @@ function openBackupModal(){
         <button class="btn secondary" data-action="importData">${svgIcon('arrowUp',15)} 백업 가져오기 (현재 데이터 교체)</button>
         ${(()=>{ let m={}; try{ m=JSON.parse(localStorage.getItem(AUTOBAK_KEY+'_meta')||'{}'); }catch(e){} const has=!!localStorage.getItem(AUTOBAK_KEY), hasP=!!localStorage.getItem(AUTOBAK_KEY+'_prev');
           return (has?`<button class="btn secondary" data-action="dlAutoBak" data-which="cur">🗂 이 기기 자동 보관본 내려받기 (${esc(m.day||'')})</button>`:'')+(hasP?`<button class="btn secondary" data-action="dlAutoBak" data-which="prev">🗂 이 기기 전날 보관본 내려받기 (${esc(m.prevDay||'')})</button>`:''); })()}
+        <button class="btn secondary" data-action="dlCloudBak">☁ 클라우드 자동 사본 내려받기 (최근 3일치)</button>
         <button class="btn secondary" data-action="dlRawParts">🧯 클라우드에 남은 원본 조각 내려받기 (복구용)</button>
         <button class="btn secondary" data-action="openBulkAdd">＋ 개체 일괄 추가 (번호·출생일 붙여넣기)</button>
         <button class="btn secondary" data-action="bioManage">${bioLoad()?'🙂 이 기기 Face ID/지문 입장 해제':'🙂 이 기기에 Face ID/지문 입장 등록'}</button>
@@ -6751,6 +6775,11 @@ const ACTIONS = {
   bulkAddApply: ()=>bulkAddApply(),
   exportData: ()=>exportData(),
   dlAutoBak: (ds)=>{ const k=AUTOBAK_KEY+(ds.which==='prev'?'_prev':''); const v=localStorage.getItem(k); if(!v){ toast('보관본이 없어요.'); return; } downloadText('번식기록부_자동보관_'+(ds.which==='prev'?'전날':'최근')+'.json', v); },
+  dlCloudBak: async ()=>{ if(!window.__cloud||!window.__cloud.listBackups){ toast('클라우드 연결이 없어요.'); return; }
+    try{ const ls=await window.__cloud.listBackups(); if(!ls.length){ toast('아직 클라우드 사본이 없어요. 다음 날 첫 저장 때부터 쌓여요.'); return; }
+      let n=0; for(const b of ls){ const j=await window.__cloud.getBackup(b.slot); if(!j) continue; const t=new Date(b.srcUpdatedAt||0); const p=x=>String(x).padStart(2,'0');
+        downloadText('번식기록부_클라우드사본_'+t.getFullYear()+p(t.getMonth()+1)+p(t.getDate())+'_'+p(t.getHours())+p(t.getMinutes())+'.json', j); n++; await new Promise(r=>setTimeout(r,400)); }
+      toast('사본 '+n+'개를 내려받았어요. 되돌리려면 「백업 가져오기」로 고르세요.'); }catch(e){ console.error(e); toast('사본을 읽지 못했어요. '+String(e&&e.code||'')); } },
   dlRawParts: async ()=>{ if(!window.__cloud||!window.__cloud.rawParts){ toast('클라우드 연결이 없어요.'); return; } try{ const r=await window.__cloud.rawParts(); downloadText('클라우드_원본조각_'+todayStr()+'.json', JSON.stringify(r)); toast('조각 '+r.parts.length+'개를 내려받았어요.'); }catch(e){ console.error(e); toast('조각을 읽지 못했어요.'); } },
   importData: ()=>document.getElementById('import-file-input')?.click(),
   openAllSchedule: ()=>openAllSchedule(),
