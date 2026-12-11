@@ -646,7 +646,9 @@ html[data-theme="dark"] .fam-prog{background:transparent;}
 .preg-stat-num{font-size:25px;font-weight:900;color:var(--ink);line-height:1;}
 .preg-stat-label{font-size:11.5px;color:var(--ink-soft);font-weight:700;margin-top:7px;line-height:1.35;}
 .preg-stat-sub{display:block;margin-top:3px;font-weight:700;font-size:10px;color:var(--primary-dark);white-space:nowrap;}
-.preg-stat-sub.all{color:var(--ink-soft);font-weight:600;}
+.preg-stat-sub.all{color:var(--ink-soft);font-weight:600;white-space:normal;line-height:1.25;}
+.preg-stat-sub.all .nb{white-space:nowrap;display:inline-block;}
+.preg-stat{min-width:0;}
 .preg-stat.pregcol{background:var(--green-soft);}
 .preg-stat.pregcol .preg-stat-num{color:var(--primary-dark);}
 .preg-stat.ratecol{background:var(--accent-soft);}
@@ -2863,7 +2865,8 @@ function dateNoteSummary(r){
   return parts.join(' · ');
 }
 function dateViewRows(){
-  const field = UI.dateMode==='exam' ? 'examDate' : 'aiDate';
+  const field = UI.dateMode==='exam' ? 'examDate' : (UI.dateMode==='estrus' ? 'estrusDate' : 'aiDate');
+  const est = UI.dateMode==='estrus';
   let recs = DATA.records.filter(r=>r.owner===UI.owner && r[field]);
   if(UI.dateFrom) recs = recs.filter(r=>dateOnly(r[field]) >= UI.dateFrom);
   if(UI.dateTo) recs = recs.filter(r=>dateOnly(r[field]) <= UI.dateTo);
@@ -2874,7 +2877,7 @@ function dateViewRows(){
   return recs.map(r => `
     <tr data-action="editRecord" data-id="${esc(r.id)}">
       <td data-label=""><span class="tag-chip sm" data-animal-id="${esc(r.animalId)}">${esc(r.animalId)}</span></td>
-      <td data-label="진료" class="${r.examDate?'':'empty'}">${fmtShort(r.examDate)}</td>
+      ${est?`<td data-label="발정" class="${r.estrusDate?'':'empty'}">${fmtShort(r.estrusDate)}</td>`:`<td data-label="진료" class="${r.examDate?'':'empty'}">${fmtShort(r.examDate)}</td>`}
       <td data-label="수정" class="${r.aiDate?'':'empty'}">${fmtShort(r.aiDate)}</td>
       <td class="rowbreak" aria-hidden="true"></td>
       <td data-label="비고"><span class="note-trunc">${esc(dateNoteSummary(r))}</span></td>
@@ -2891,6 +2894,7 @@ function renderDateView(){
       <div class="seg">
         <button class="${UI.dateMode==='exam'?'active':''}" data-action="setDateMode" data-mode="exam">진료일시 기준</button>
         <button class="${UI.dateMode==='ai'?'active':''}" data-action="setDateMode" data-mode="ai">수정일시 기준</button>
+        <button class="${UI.dateMode==='estrus'?'active':''}" data-action="setDateMode" data-mode="estrus">발정일시 기준</button>
       </div>
       <div class="date-field"><input type="date" id="dateFromInput" value="${UI.dateFrom}">${UI.dateFrom?`<button class="date-clear" data-action="clearDateFrom" title="시작일 지우기">${svgIcon('x',14)}</button>`:''}</div>
       <span style="color:var(--ink-soft);font-size:13px;">~</span>
@@ -2904,7 +2908,7 @@ function renderDateView(){
         <col style="width:23%;"><col style="width:16%;"><col style="width:16%;"><col style="width:auto;"><col style="width:90px;">
       </colgroup>
       <thead><tr>
-        <th>개체번호</th><th>진료일시</th><th>수정일시</th><th>비고</th><th></th>
+        <th>개체번호</th><th>${UI.dateMode==='estrus'?'발정일시':'진료일시'}</th><th>수정일시</th><th>비고</th><th></th>
       </tr></thead>
       <tbody id="dateRowsBox">${rows}</tbody>
     </table>
@@ -3667,11 +3671,11 @@ function renderPregCheckView(){
         </div>
         <div class="preg-stat ratecol">
           <div class="preg-stat-num">${rateFirst}%</div>
-          <div class="preg-stat-label">첫수정 수태율 <span class="preg-stat-sub">수태 ${fsSuccess} / 첫수정 ${fsTotal}</span><span class="preg-stat-sub all">전체 농장 ${ALL.rateFirst}% (${ALL.fsSuccess}/${ALL.fsTotal})</span></div>
+          <div class="preg-stat-label">첫수정 수태율 <span class="preg-stat-sub">수태 ${fsSuccess} / 첫수정 ${fsTotal}</span><span class="preg-stat-sub all">전체 농장 <span class="nb">${ALL.rateFirst}% (${ALL.fsSuccess}/${ALL.fsTotal})</span></span></div>
         </div>
         <div class="preg-stat">
           <div class="preg-stat-num">${avgServices}<span style="font-size:14px;font-weight:700;">회</span></div>
-          <div class="preg-stat-label">수태당 수정횟수 <span class="preg-stat-sub">수정 ${concRounds} / 수태 ${concCows}</span><span class="preg-stat-sub all">전체 농장 ${ALL.avgServices}회 (${ALL.concRounds}/${ALL.concCows})</span></div>
+          <div class="preg-stat-label">수태당 수정횟수 <span class="preg-stat-sub">수정 ${concRounds} / 수태 ${concCows}</span><span class="preg-stat-sub all">전체 농장 <span class="nb">${ALL.avgServices}회 (${ALL.concRounds}/${ALL.concCows})</span></span></div>
         </div>
         <div class="preg-stat clickable ${pf==='calvings'?'sel':''}" data-action="setPregFilter" data-filter="calvings">
           <div class="preg-stat-num">${yearCalvings.length}<span style="font-size:14px;font-weight:700;">두</span></div>
@@ -7007,6 +7011,42 @@ const ACTIONS = {
   confirmYes: ()=>{ const fn=pendingConfirmAction; pendingConfirmAction=null; closeModal(); if(fn) fn(); },
 };
 
+/* ============================================================
+   자동완성 목록(직접 그림) — 안드로이드에서 기본 datalist 목록이 눌리지 않아서,
+   list 속성이 붙은 입력칸을 모두 이 목록으로 바꿔 쓴다.
+============================================================ */
+(function(){
+  let box=null, cur=null, touching=false, hideT=null;
+  const mk=()=>{ if(box) return box; box=document.createElement('div'); box.id='ac-box';
+    box.style.cssText='position:fixed;z-index:100000;display:none;max-height:176px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--surface,#fff);color:var(--ink,#111);border:1px solid var(--line,#ccc);border-radius:10px;box-shadow:0 6px 22px rgba(0,0,0,.22);font-size:15px;';
+    box.addEventListener('mousedown',e=>e.preventDefault());                       // PC: 입력칸 포커스 유지
+    box.addEventListener('touchstart',()=>{ touching=true; },{passive:true});
+    box.addEventListener('touchend',()=>{ setTimeout(()=>{ touching=false; },350); },{passive:true});
+    box.addEventListener('click',e=>{ const it=e.target.closest('[data-ac]'); if(!it||!cur) return; const el=cur; el.value=it.getAttribute('data-ac'); hide();
+      el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); });
+    document.body.appendChild(box); return box; };
+  const hide=()=>{ if(box) box.style.display='none'; };
+  const show=(el)=>{ const dl=document.getElementById(el.dataset.acList||''); if(!dl){ hide(); return; }
+    const q=el.value.trim().replace(/\s+/g,'').toLowerCase();
+    const vals=[...dl.querySelectorAll('option')].map(o=>o.value).filter(Boolean);
+    let hit=vals.filter(v=>{ const k=v.replace(/\s+/g,'').toLowerCase(); return !q || k.includes(q); });
+    if(q && hit.length===1 && hit[0].replace(/\s+/g,'').toLowerCase()===q) hit=[];    // 이미 다 친 값이면 닫는다
+    if(!hit.length){ hide(); return; }
+    const b=mk(); cur=el;
+    b.innerHTML=hit.slice(0,40).map(v=>`<div data-ac="${esc(v)}" style="padding:11px 14px;border-bottom:1px solid var(--line,#eee);cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums;">${esc(v)}</div>`).join('');
+    const r=el.getBoundingClientRect(); const vv=window.visualViewport; const vh=vv?vv.height:window.innerHeight;
+    b.style.display='block'; b.style.left=Math.max(6,r.left)+'px'; b.style.minWidth=Math.max(160,r.width)+'px'; b.style.maxWidth=(window.innerWidth-12)+'px';
+    const h=Math.min(176,b.scrollHeight); const below=vh-r.bottom, above=r.top;
+    if(below>=h+8 || below>=above){ b.style.top=(r.bottom+3)+'px'; b.style.maxHeight=Math.max(88,Math.min(176,below-8))+'px'; }
+    else { b.style.maxHeight=Math.max(88,Math.min(176,above-8))+'px'; b.style.top=Math.max(4,r.top-3-Math.min(b.scrollHeight,parseFloat(b.style.maxHeight)))+'px'; }
+  };
+  const adopt=(el)=>{ if(!el||el.tagName!=='INPUT') return false; const l=el.getAttribute('list'); if(l){ el.dataset.acList=l; el.removeAttribute('list'); el.setAttribute('autocomplete','off'); } return !!(el.dataset&&el.dataset.acList); };
+  document.addEventListener('focusin',e=>{ clearTimeout(hideT); if(adopt(e.target)) show(e.target); else if(!(box&&box.contains(e.target))) hide(); });
+  document.addEventListener('input',e=>{ if(e.isTrusted && adopt(e.target)) show(e.target); });
+  document.addEventListener('focusout',e=>{ if(e.target!==cur) return; clearTimeout(hideT); const tick=()=>{ if(touching){ hideT=setTimeout(tick,300); return; } hide(); }; hideT=setTimeout(tick,220); });
+  document.addEventListener('scroll',e=>{ if(box && box.style.display!=='none' && !(e.target===box||box.contains(e.target))){ if(cur && document.activeElement===cur) show(cur); else hide(); } },true);
+  if(window.visualViewport) window.visualViewport.addEventListener('resize',()=>{ if(box && box.style.display!=='none' && cur) show(cur); });
+})();
 function initEvents(){
   document.addEventListener('click', e=>{
     const chip = e.target.closest('.tag-chip[data-animal-id]');
