@@ -88,6 +88,8 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo'
 .v-sched-id{color:var(--ink);}
 .v-sched-note{margin-left:auto;font-size:12.5px;font-weight:800;color:var(--primary-dark);background:var(--surface-alt);padding:4px 12px;border-radius:7px;white-space:nowrap;}
 .v-sgroup.today .v-sched-note{background:var(--primary);color:#fff;}
+#vgrpbar{flex-wrap:nowrap;gap:5px;}
+#vgrpbar .v-sort{padding-left:9px;padding-right:9px;font-size:12px;white-space:nowrap;flex:1 1 auto;}
 /* 백신 달력 (오늘 앞뒤 2주) */
 .vc-wrap{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 6px 6px;margin-bottom:10px;}
 .vc-head,.vc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;}
@@ -460,7 +462,7 @@ function renderApp(data){
   const vacGroups = groupByDate(vacs.filter(s=>!s.done && future(s)));
 
   const pregAnimals = animals.filter(a=>a.status==='임신중');
-  const openAnimals = animals.filter(a=>a.status!=='임신중');
+  const openAnimals = animals.filter(a=>a.status!=='임신중' && a.status!=='비육전환' && !a.gone);
   const cntPreg = pregAnimals.length;
   const cntCheck = animals.filter(a=>a.status==='임신감정 필요'||a.status==='감정 대기').length;
 
@@ -486,7 +488,7 @@ function renderApp(data){
     </div>
 
     <div class="v-summary">
-      <div class="v-stat"><div class="n">${animals.length}</div><div class="l">전체 두수</div></div>
+      <div class="v-stat"><div class="n">${animals.filter(a=>!a.gone && a.status!=='비육전환').length}</div><div class="l">전체 두수</div></div>
       <div class="v-stat"><div class="n">${(data.fertile===undefined||data.fertile===null)?'-':data.fertile}</div><div class="l">가임암소</div></div>
       <div class="v-stat"><div class="n">${cntPreg}</div><div class="l">임신중</div></div>
       <div class="v-stat"><div class="n">${cntCheck}</div><div class="l">감정 대상</div></div>
@@ -514,12 +516,8 @@ function renderApp(data){
     </div>
 
     <div id="panel-status" class="v-panel" style="display:none;">
-      <div class="v-sched-hint">임신 확인 전이거나 비임신인 소예요. (${openAnimals.length}두)</div>
-      <div class="v-sortbar">
-        <button class="v-sort on" data-sort="id">개체번호</button>
-        <button class="v-sort" data-sort="status">상태별</button>
-        <button class="v-sort" data-sort="days">수정 경과일</button>
-      </div>
+      <div class="v-sched-hint">임신이 아닌 소예요. (${openAnimals.length}두) · 감정대기 = 수정하고 임신감정 전 · 수정대기 = 지금 비어 있어 수정할 소 · 미경산 = 아직 수정한 적 없는 암소</div>
+      <div class="v-sortbar" id="vgrpbar"></div>
       <input class="v-search" id="vsearch" placeholder="개체번호 검색 (예: 8161)">
       <div id="vlist"></div>
     </div>
@@ -586,7 +584,19 @@ function renderApp(data){
     }
     return arr;
   }
+  /* 공태 분류: 수정했으면 감정대기, 아니면 분만 경험으로 수정대기 / 미경산 */
+  const GRPS = ['감정대기','수정대기','미경산'];
+  const grpOf = a => (a.status==='임신감정 필요'||a.status==='감정 대기') ? '감정대기' : ((a.nul && !(a.aiCount>=1)) ? '미경산' : '수정대기');   // 미경산이라도 수정한 적이 있으면 수정대기
+  const monthsOf = a => { const d=parseD(a.bd); if(!d) return null; const t=today(); let m=(t.getFullYear()-d.getFullYear())*12+(t.getMonth()-d.getMonth()); if(t.getDate()<d.getDate()) m-=1; return m; };
   function rowHtml(a){
+    const g = grpOf(a);
+    if(g==='미경산'){
+      const m = monthsOf(a); const rep2 = a.aiCount>=1 ? `<span class="v-badge rep">수정 ${a.aiCount}회</span>` : '';
+      return `<div class="v-prow" data-id="${esc(a.id.replace(/\s/g,''))}">
+        <span class="v-id">${esc(a.id)}</span>${rep2}
+        <span class="v-calv">${m==null?'개월령 —':m+'개월'}</span>
+      </div>`;
+    }
     const rep = (a.aiCount>=3 && a.status!=='비육전환') ? `<span class="v-badge rep">수정 ${a.aiCount}회</span>` : '';
     return `<div class="v-prow" data-id="${esc(a.id.replace(/\s/g,''))}">
         <span class="v-id${a.oneYear?' oneyear':''}">${esc(a.id)}</span>
@@ -608,14 +618,30 @@ function renderApp(data){
     open: { sort:'id', q:'', src:openAnimals, el:'vlist', row:rowHtml },
     preg: { sort:'calv', q:'', src:pregAnimals, el:'vlist2', row:pregRowHtml }
   };
+  let openGrp = '전체';
+  function renderOpenGrouped(){
+    const L = lists.open; const q = L.q.replace(/\s/g,'');
+    const src = L.src.filter(a => !q || a.id.replace(/\s/g,'').includes(q));
+    const by = {}; GRPS.forEach(g=>by[g]=[]); src.forEach(a=>by[grpOf(a)].push(a));
+    const dn = a => a.days==null ? -1 : a.days;
+    by['감정대기'].sort((a,b)=> dn(b)-dn(a) || third(a).localeCompare(third(b)));
+    by['수정대기'].sort((a,b)=> dn(b)-dn(a) || third(a).localeCompare(third(b)));
+    by['미경산'].sort((a,b)=> { const x=monthsOf(a), y=monthsOf(b); return (y==null?-1:y)-(x==null?-1:x) || third(a).localeCompare(third(b)); });
+    document.getElementById('vgrpbar').innerHTML = ['전체'].concat(GRPS).map(g=>`<button class="v-sort${openGrp===g?' on':''}" data-grp="${g}">${g} ${g==='전체'?src.length:by[g].length}</button>`).join('');
+    const show = openGrp==='전체' ? GRPS : [openGrp];
+    const html = show.map(g => by[g].length ? `<div class="v-sched-hint" style="margin:12px 2px 6px;font-weight:800;color:var(--ink);">${g} <span style="font-weight:700;color:var(--ink-soft);">${by[g].length}두</span></div>` + by[g].map(rowHtml).join('') : '').join('');
+    document.getElementById('vlist').innerHTML = html || '<div class="v-empty-sm">해당하는 소가 없어요.</div>';
+  }
+  document.getElementById('vgrpbar').addEventListener('click', e=>{ const b=e.target.closest('[data-grp]'); if(!b) return; openGrp=b.dataset.grp; renderOpenGrouped(); });
   function renderVlist(k){
+    if(k==='open'){ renderOpenGrouped(); return; }
     const L = lists[k]; const q = L.q.replace(/\s/g,'');
     const list = sortAnimals(L.sort, L.src).filter(a => !q || a.id.replace(/\s/g,'').includes(q));
     document.getElementById(L.el).innerHTML = list.length ? list.map(L.row).join('') : '<div class="v-empty-sm">해당하는 소가 없어요.</div>';
   }
   renderVlist('open'); renderVlist('preg');
 
-  document.querySelectorAll('.v-sort').forEach(b=>{
+  document.querySelectorAll('.v-sort[data-sort]').forEach(b=>{
     b.addEventListener('click', ()=>{
       const k = b.dataset.list==='preg' ? 'preg' : 'open';
       lists[k].sort = b.dataset.sort;

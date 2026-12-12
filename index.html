@@ -6336,6 +6336,12 @@ function shareExpCalving(owner, a){
   const withCalv = recs.filter(r=>(r.expectedCalving||'').trim());
   return withCalv.length ? dateOnly(withCalv[0].expectedCalving) : null;
 }
+/* 미경산: 분만 경험이 없는 소 (분만 기록·최근 분만일·산차 어느 것도 없음) */
+function shareIsNulliparous(owner, a){
+  if(dateOnly(a.lastCalving||'')) return false;
+  if((parseInt(a.parity,10)||0) > 0) return false;
+  return !recordsOf(owner, a.animalId).some(r => dateOnly(r.calvingDate||'') || (parseInt(r.recordParity,10)||0) > 0);
+}
 function buildSharePayload(owner){
   const slaughteredIds = new Set(DATA.animals.filter(a=>a.owner===owner && (a.slaughtered||a.transferred)).map(a=>a.animalId));
   const animals = DATA.animals.filter(a=>a.owner===owner && !a.slaughtered && !a.transferred)
@@ -6349,7 +6355,8 @@ function buildSharePayload(owner){
       }
       const rg = regOf(owner,a);
       return { id:a.animalId, status:s.status, days:s.days, expectedCalving:shareExpCalving(owner,a), oneYear:f.oneYear, aiCount:f.aiN, kpn, basis:s.basis||'ai',
-        dam:(a.damId||'').trim(), by:a.birth?dateOnly(a.birth).slice(2,4):'', sire:a.sire||'', reg:(rg&&rg!=='미등록')?rg:'', fst:famStatusOf(owner,a), gone:!!a.fattening };
+        dam:(a.damId||'').trim(), by:a.birth?dateOnly(a.birth).slice(2,4):'', sire:a.sire||'', reg:(rg&&rg!=='미등록')?rg:'', fst:famStatusOf(owner,a), gone:!!a.fattening,
+        bd:a.birth?dateOnly(a.birth):'', nul:shareIsNulliparous(owner,a) };
     });
   // 동기화/처치 일정: 자동(동기화 프로토콜 등)+수동 일정 포함, 오늘 기준 과거 7일~미래, '안 함' 제외
   const cutoff = addDays(todayStr(), -7);
