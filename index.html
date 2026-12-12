@@ -4879,7 +4879,7 @@ function nextDiarrheaVaccine(owner, a, recs){
 function vaccineItemsForOwner(owner){
   const items = [];
   ownerAnimalsFor(owner).filter(a=>!a.archived).forEach(a=>{
-    const recs = animalRecords(a.animalId);
+    const recs = recordsOf(owner, a.animalId);   // 화면에 떠 있는 축주가 아니라 대상 축주의 기록으로 계산
     const nr = nextRespVaccine(owner, a);
     const nd = nextDiarrheaVaccine(owner, a, recs);
     if(nr) items.push({ animalId:a.animalId, ...nr });
@@ -6363,9 +6363,12 @@ function buildSharePayload(owner){
     .filter(r => r.note);
   schedule.sort((a,b)=> a.date<b.date?-1:a.date>b.date?1:0);
   // 백신 예정은 별도 탭
+  const vacCutoff = addDays(todayStr(), -14);     // 뷰어 달력이 오늘 앞뒤 2주를 보여 준다
   const vaccines = vaccineItemsForOwner(owner)
-    .filter(it => it.date >= cutoff && !slaughteredIds.has(it.animalId))
+    .filter(it => it.date >= vacCutoff && !slaughteredIds.has(it.animalId))
     .map(it => ({ date: it.date, id: it.animalId, note: `${VAC_LABEL[it.vaccine]} ${it.dose}` }))
+    .concat((DATA.vaccineLogs||[]).filter(v => v.owner===owner && v.date && dateOnly(v.date) >= vacCutoff && !slaughteredIds.has(v.animalId))
+      .map(v => ({ date: dateOnly(v.date), id: v.animalId, note: `${VAC_LABEL[v.vaccine]||''} ${v.dose||''}`.trim(), done: true })))
     .sort((a,b)=> a.date<b.date?-1:a.date>b.date?1:0);
   const progeny = (DATA.progeny||[]).filter(p=>p.owner===owner && p.damId && p.grade).map(p=>({ dam:p.damId, grade:p.grade }));
   // 가계도 전용: 도축된 소도 계보를 잇기 위해 보낸다 (다른 탭에는 안 나옴)

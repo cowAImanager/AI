@@ -88,6 +88,28 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo'
 .v-sched-id{color:var(--ink);}
 .v-sched-note{margin-left:auto;font-size:12.5px;font-weight:800;color:var(--primary-dark);background:var(--surface-alt);padding:4px 12px;border-radius:7px;white-space:nowrap;}
 .v-sgroup.today .v-sched-note{background:var(--primary);color:#fff;}
+/* 백신 달력 (오늘 앞뒤 2주) */
+.vc-wrap{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 6px 6px;margin-bottom:10px;}
+.vc-head,.vc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;}
+.vc-head div{text-align:center;font-size:10.5px;font-weight:800;color:var(--ink-soft);padding:2px 0 5px;}
+.vc-head div:first-child{color:#C8452F;} .vc-head div:last-child{color:var(--accent);}
+.vc-cell{min-height:62px;border:1px solid var(--line);border-radius:8px;padding:3px 2px 3px;background:var(--surface);display:flex;flex-direction:column;gap:2px;min-width:0;}
+.vc-cell.out{background:var(--bg);border-color:transparent;opacity:.55;}
+.vc-cell.past{background:var(--surface-alt);}
+.vc-cell.today{border:2px solid var(--vac);background:var(--vac-soft);}
+.vc-cell.has{cursor:pointer;}
+.vc-cell.sel{box-shadow:0 0 0 2px var(--vac) inset;}
+.vc-day{font-size:10.5px;font-weight:800;color:var(--ink-soft);line-height:1.1;padding-left:2px;white-space:nowrap;}
+.vc-cell.today .vc-day{color:var(--vac);}
+.vc-chip{font-size:9.5px;font-weight:800;line-height:1.15;color:var(--vac);background:var(--vac-soft);border-radius:5px;padding:2px 0;text-align:center;letter-spacing:-.06em;overflow:hidden;}
+.vc-chip span,.vc-chip b{display:block;white-space:nowrap;}
+.vc-chip b{font-size:10.5px;letter-spacing:0;}
+.vc-cell.today .vc-chip{background:var(--vac);color:#fff;}
+.vc-chip.done{color:var(--ink-soft);background:var(--line);}
+.vc-chip.late{color:#B5432B;background:#FBEAE6;}
+.vc-legend{font-size:11px;color:var(--ink-soft);margin:6px 2px 0;display:flex;gap:10px;flex-wrap:wrap;}
+.vc-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;vertical-align:-1px;margin-right:3px;}
+.vc-detail{margin-top:8px;}
 /* 백신 탭 색 */
 .v-vac .v-sgroup.today{border-color:var(--vac);background:var(--vac-soft);}
 .v-vac .v-sched-note{color:var(--vac);background:var(--vac-soft);}
@@ -400,6 +422,33 @@ function famHtml(data){
   }
   return roots.map(r=>`<div class="fcard"><div class="fhead">${chip(r)}${progIn(r)}</div><ul class="ftree">${(kids.get(r)||[]).map(c=>node(c.id,1)).join('')}</ul></div>`).join('');
 }
+/* 백신 달력: 오늘 기준 앞 2주 ~ 뒤 2주. 예정(보라) · 접종 완료(회색) · 지났는데 미접종(붉은색) */
+function ymdOf(d){ const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+function vacShort(note){ return String(note||'').replace('호흡기','호흡').replace(/\s+/g,''); }
+function vacCalHtml(vacs){
+  const t=today(); const from=new Date(t); from.setDate(t.getDate()-14); const to=new Date(t); to.setDate(t.getDate()+14);
+  const g0=new Date(from); g0.setDate(from.getDate()-from.getDay()); const g1=new Date(to); g1.setDate(to.getDate()+(6-to.getDay()));
+  const by={}; vacs.forEach(v=>{ (by[v.date]=by[v.date]||[]).push(v); });
+  let cells='';
+  for(let d=new Date(g0); d<=g1; d.setDate(d.getDate()+1)){
+    const k=ymdOf(d); const n=Math.round((d-t)/86400000); const inR=(d>=from && d<=to); const its=inR?(by[k]||[]):[];
+    const grp={}; its.forEach(v=>{ const kk=(v.done?'1':'0')+'|'+(v.note||''); (grp[kk]=grp[kk]||[]).push(v); });
+    const chips=Object.keys(grp).sort().map(kk=>{ const done=kk[0]==='1'; const note=kk.slice(2);
+      return `<div class="vc-chip ${done?'done':(n<0?'late':'')}"><span>${esc(vacShort(note))}</span><b>${done?'✓':''}${grp[kk].length}두</b></div>`; }).join('');
+    const lab=(d.getDate()===1||k===ymdOf(g0))?`${d.getMonth()+1}/${d.getDate()}`:String(d.getDate());
+    cells+=`<div class="vc-cell ${inR?'':'out'} ${n<0&&inR?'past':''} ${n===0?'today':''} ${its.length?'has':''}" ${its.length?`data-d="${k}"`:''}><div class="vc-day">${n===0?'오늘':lab}</div>${chips}</div>`;
+  }
+  return `<div class="vc-wrap"><div class="vc-head">${WEEK.map(w=>`<div>${w}</div>`).join('')}</div><div class="vc-grid" id="vaccal">${cells}</div>
+    <div class="vc-legend"><span><i style="background:var(--vac-soft);border:1px solid var(--vac)"></i>예정</span><span><i style="background:var(--line)"></i>접종 완료</span><span><i style="background:#FBEAE6;border:1px solid #B5432B"></i>날짜 지남</span><span>숫자 = 두수 · 날짜를 누르면 번호가 보여요</span></div></div>`;
+}
+function vacDetailHtml(vacs, k){
+  const its=vacs.filter(v=>v.date===k); if(!its.length) return '';
+  const grp={}; its.forEach(v=>{ const kk=(v.done?'1':'0')+'|'+(v.note||''); (grp[kk]=grp[kk]||[]).push(v.id); });
+  const n=dday(k);
+  const rows=Object.keys(grp).sort().map(kk=>{ const done=kk[0]==='1'; const ids=grp[kk].slice().sort(byThird);
+    return `<div class="v-gitem" style="align-items:flex-start;"><div style="display:flex;flex-wrap:wrap;gap:4px 8px;font-weight:700;font-size:13px;">${ids.map(i=>`<span class="v-sched-id">${esc(i)}</span>`).join('')}</div><span class="v-sched-note" ${done?'style="color:var(--ink-soft);background:var(--line);"':''}>${esc(kk.slice(2))}${done?' 완료':''} · ${ids.length}두</span></div>`; }).join('');
+  return `<div class="v-sgroup ${n===0?'today':''}" style="background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:9px 12px;"><div style="font-weight:800;font-size:13.5px;margin-bottom:3px;">${fmtDate(k)} <span class="v-dday ${n===0?'today':''}">${n===0?'오늘':ddayText(k)}</span></div>${rows}</div>`;
+}
 function renderApp(data){
   const animals = data.animals || [];
   const byDate = (a,b)=> (a.date<b.date?-1:a.date>b.date?1:0);
@@ -408,7 +457,7 @@ function renderApp(data){
 
   const future = s=>{ const n=dday(s.date); return n!==null && n>=1; };
   const upGroups  = groupByDate(sched.filter(future));
-  const vacGroups = groupByDate(vacs.filter(future));
+  const vacGroups = groupByDate(vacs.filter(s=>!s.done && future(s)));
 
   const pregAnimals = animals.filter(a=>a.status==='임신중');
   const openAnimals = animals.filter(a=>a.status!=='임신중');
@@ -416,7 +465,7 @@ function renderApp(data){
   const cntCheck = animals.filter(a=>a.status==='임신감정 필요'||a.status==='감정 대기').length;
 
   // 오늘 할 일: 처치 + 백신 모두
-  const todayItems = sched.filter(s=>dday(s.date)===0).concat(vacs.filter(s=>dday(s.date)===0))
+  const todayItems = sched.filter(s=>dday(s.date)===0).concat(vacs.filter(s=>!s.done && dday(s.date)===0))
     .sort((a,b)=> (a.note||'').localeCompare(b.note||'') || byThird(a.id,b.id));
   const todayBanner = todayItems.length ? `
     <div class="v-today">
@@ -459,8 +508,9 @@ function renderApp(data){
     </div>
 
     <div id="panel-vac" class="v-panel v-vac" style="display:none;">
-      <div class="v-sched-hint">예정된 백신 접종 일정이에요.</div>
-      ${vacGroups.length ? vacGroups.map(schedGroup).join('') : '<div class="v-empty-sm">예정된 백신 일정이 없어요.</div>'}
+      <div class="v-sched-hint">오늘 앞뒤 2주의 백신 접종 일정이에요.</div>
+      ${vacCalHtml(vacs)}
+      <div class="vc-detail" id="vacdetail"></div>
     </div>
 
     <div id="panel-status" class="v-panel" style="display:none;">
@@ -496,6 +546,14 @@ function renderApp(data){
       자세한 내용은 수의사에게 문의해 주세요.
     </div>`;
 
+  // ---- 백신 달력: 날짜를 누르면 그날 번호 목록 ----
+  (function(){ const cal=document.getElementById('vaccal'), box=document.getElementById('vacdetail'); if(!cal||!box) return;
+    const pick=k=>{ cal.querySelectorAll('.vc-cell.sel').forEach(c=>c.classList.remove('sel')); const c=cal.querySelector('[data-d="'+k+'"]'); if(c) c.classList.add('sel'); box.innerHTML=vacDetailHtml(vacs,k); };
+    cal.addEventListener('click',e=>{ const c=e.target.closest('[data-d]'); if(c) pick(c.getAttribute('data-d')); });
+    const ks=[...cal.querySelectorAll('[data-d]')].map(c=>c.getAttribute('data-d')); const t=ymdOf(today());
+    const first=ks.find(k=>k>=t) || ks[ks.length-1];
+    if(first) pick(first); else box.innerHTML='<div class="v-empty-sm">이 기간에 백신 일정이 없어요.</div>';
+  })();
   // ---- 탭 전환 ----
   const PANELS = {sched:'panel-sched', vac:'panel-vac', status:'panel-status', preg:'panel-preg', fam:'panel-fam'};
   const fq=document.getElementById('vsearch3');
