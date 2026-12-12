@@ -90,6 +90,20 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo'
 .v-sgroup.today .v-sched-note{background:var(--primary);color:#fff;}
 #vgrpbar{flex-wrap:nowrap;gap:5px;}
 #vgrpbar .v-sort{padding-left:9px;padding-right:9px;font-size:12px;white-space:nowrap;flex:1 1 auto;}
+/* 가계도 마인드맵 */
+#vfmap{height:66vh;min-height:320px;border:1px solid var(--line);border-radius:12px;background:var(--surface-alt);overflow:hidden;touch-action:none;margin-bottom:8px;}
+#vfmap svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab;}
+#vfmap .nd rect{fill:var(--surface);stroke:#C9D2DA;stroke-width:1.2;}
+#vfmap .nd.preg rect{fill:#E3F4F1;stroke:var(--primary);}
+#vfmap .nd.one rect{fill:#FFF8DC;stroke:#E5B400;}
+#vfmap .nd.gone rect{fill:#ECEEF0;stroke:#C9CED3;} #vfmap .nd.gone text{fill:#9AA0A6;}
+#vfmap .nd.ext rect{fill:transparent;stroke-dasharray:4 3;}
+#vfmap .nd.hit rect{stroke:#D6336C;stroke-width:3;}
+#vfmap text{font-family:inherit;} #vfmap text.t{font-size:15px;font-weight:800;fill:var(--ink);font-family:ui-monospace,monospace;}
+#vfmap text.s{font-size:10px;fill:var(--ink-soft);font-weight:600;} #vfmap text.g{font-size:10px;fill:var(--accent);font-weight:800;}
+#vfmap .more{fill:var(--primary);} #vfmap .moret{fill:#fff;font-size:10px;font-weight:800;}
+#vfmap .lk{fill:none;stroke:#B9C2C9;stroke-width:1.4;}
+#vfbar{flex-wrap:nowrap;gap:5px;} #vfbar .v-sort{padding-left:9px;padding-right:9px;font-size:12px;white-space:nowrap;}
 /* 백신 달력 (오늘 앞뒤 2주) */
 .vc-wrap{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 6px 6px;margin-bottom:10px;}
 .vc-head,.vc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;}
@@ -424,6 +438,49 @@ function famHtml(data){
   }
   return roots.map(r=>`<div class="fcard"><div class="fhead">${chip(r)}${progIn(r)}</div><ul class="ftree">${(kids.get(r)||[]).map(c=>node(c.id,1)).join('')}</ul></div>`).join('');
 }
+/* 가계도 마인드맵: 어미 왼쪽 → 딸·손녀 오른쪽. 끌어서 이동, 두 손가락·휠로 확대, 누르면 가지 접기 */
+function famMap(data, host){
+  const animals=(data.animals||[]).concat(data.famExtra||[]);
+  const byId=new Map(animals.map(a=>[a.id,a]));
+  const N=new Map(); const get=id=>{ if(!N.has(id)) N.set(id,{id, a:byId.get(id)||null, kids:[], open:true}); return N.get(id); };
+  animals.forEach(a=>{ if(a.dam && a.dam!==a.id) get(a.dam).kids.push(get(a.id)); });
+  const prog=new Map(); (data.progeny||[]).forEach(p=>{ if(!prog.has(p.dam)) prog.set(p.dam,[]); prog.get(p.dam).push(p.grade); });
+  prog.forEach((v,k)=>{ if(byId.has(k)) get(k); });
+  const short=id=>{ const g=String(id).trim().split(/\s+/); return g.length>=4?g.slice(2).join(' '):id; };
+  N.forEach(n=>n.kids.sort((x,y)=>((x.a&&x.a.by)||'').localeCompare((y.a&&y.a.by)||'')||x.id.localeCompare(y.id)));
+  const size=n=>n.kids.reduce((c,k)=>c+1+size(k),0);
+  const roots=[...N.values()].filter(n=>!n.a || !n.a.dam).sort((x,y)=>size(y)-size(x)||x.id.localeCompare(y.id));
+  if(!roots.length){ host.innerHTML='<div class="v-empty-sm" style="margin:14px;">아직 어미로 이어진 소가 없어요.</div>'; return null; }
+  const damOf=n=>(n.a&&n.a.dam&&N.get(n.a.dam))||null;
+  const cls=n=>{ const a=n.a; if(!a) return 'ext'; if(a.gone) return 'gone'; if(a.oneYear) return 'one'; return /임신중/.test(a.fst||a.status||'')?'preg':''; };
+  const sub=n=>{ const a=n.a; if(!a) return '어미'; return [a.reg||'', a.by?a.by+'년생':'', a.sire?'부 '+a.sire:''].filter(Boolean).join(' · '); };
+  const NW=122,NH=44,GX=40,GY=9; let view={x:10,y:10,k:1}, hit=null;
+  function layout(){ let y=0; const out=[];
+    const place=(n,d,seen)=>{ if(seen.has(n.id)||d>10) return; seen.add(n.id); n.x=d*(NW+GX); const ks=(n.open?n.kids:[]).filter(k=>!seen.has(k.id));
+      n._ks=ks; if(!ks.length){ n.y=y; y+=NH+GY; } else { ks.forEach(k=>place(k,d+1,seen)); n.y=(ks[0].y+ks[ks.length-1].y)/2; } out.push(n); };
+    const seen=new Set(); roots.forEach(r=>{ place(r,0,seen); y+=22; }); return out; }
+  function apply(){ const vp=host.querySelector('#vfvp'); if(vp) vp.setAttribute('transform',`translate(${view.x},${view.y}) scale(${view.k})`); }
+  function draw(){ const vis=layout(); let L='',H='';
+    vis.forEach(n=>n._ks.forEach(k=>{ const x1=n.x+NW,y1=n.y+NH/2,x2=k.x,y2=k.y+NH/2,mx=(x1+x2)/2; L+=`<path class="lk" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}"/>`; }));
+    vis.forEach(n=>{ const g=(prog.get(n.id)||[]).join(' '); const hid=(!n.open&&n.kids.length)?size(n):0;
+      H+=`<g class="nd ${cls(n)} ${hit===n.id?'hit':''}" data-id="${esc(n.id)}" transform="translate(${n.x},${n.y})"><rect width="${NW}" height="${NH}" rx="10"/><text class="t" x="9" y="18">${esc(short(n.id))}</text>${g?`<text class="g" x="${NW-7}" y="17" text-anchor="end">${esc(g)}</text>`:''}<text class="s" x="9" y="34">${esc(sub(n))}</text>${hid?`<circle class="more" cx="${NW+2}" cy="${NH/2}" r="11"/><text class="moret" x="${NW+2}" y="${NH/2+3.5}" text-anchor="middle">+${hid}</text>`:''}</g>`; });
+    host.innerHTML=`<svg id="vfsvg"><g id="vfvp">${L}${H}</g></svg>`; apply(); bind(host.querySelector('#vfsvg')); return vis; }
+  function bind(el){ const pts=new Map(); let moved=0,lastD=0;
+    const zoom=(f,cx,cy)=>{ const r=host.getBoundingClientRect(); cx-=r.left; cy-=r.top; const k=Math.max(.2,Math.min(3,view.k*f)); view.x=cx-(cx-view.x)*(k/view.k); view.y=cy-(cy-view.y)*(k/view.k); view.k=k; apply(); };
+    el.addEventListener('pointerdown',e=>{ try{ el.setPointerCapture(e.pointerId); }catch(_){} pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); moved=0; if(pts.size===2){ const a=[...pts.values()]; lastD=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y); } });
+    el.addEventListener('pointermove',e=>{ const p=pts.get(e.pointerId); if(!p) return; const dx=e.clientX-p.x,dy=e.clientY-p.y; p.x=e.clientX; p.y=e.clientY;
+      if(pts.size===1){ moved+=Math.abs(dx)+Math.abs(dy); view.x+=dx; view.y+=dy; apply(); }
+      else if(pts.size===2){ const a=[...pts.values()]; const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y); if(lastD) zoom(d/lastD,(a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2); lastD=d; moved=99; } });
+    el.addEventListener('pointerup',e=>{ if(!pts.has(e.pointerId)) return; pts.delete(e.pointerId); if(moved<6){ const t=document.elementFromPoint(e.clientX,e.clientY); const g=t&&t.closest?t.closest('.nd'):null; if(g){ const n=N.get(g.getAttribute('data-id')); if(n&&n.kids.length){ n.open=!n.open; draw(); } } } });
+    el.addEventListener('pointercancel',e=>pts.delete(e.pointerId));
+    el.addEventListener('wheel',e=>{ e.preventDefault(); zoom(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY); },{passive:false}); }
+  const api={
+    fit(){ const vis=layout(); const W=host.clientWidth||320; const mx=Math.max(...vis.map(n=>n.x))+NW+14; view.k=Math.max(.5,Math.min(1,(W-16)/mx)); view.x=8; view.y=10; draw(); },
+    foldAll(f){ N.forEach(n=>{ n.open=!f; }); api.fit(); },
+    find(k){ hit=null; if(k&&k.length>=2){ const n=[...N.values()].find(n=>n.id.replace(/\D/g,'').includes(k)); if(n){ hit=n.id; let p=damOf(n),c=0; while(p&&c++<12){ p.open=true; p=damOf(p); } draw(); view.k=Math.max(view.k,.85); view.x=(host.clientWidth||320)/2-(n.x+NW/2)*view.k; view.y=(host.clientHeight||400)/2-(n.y+NH/2)*view.k; apply(); return true; } } draw(); return false; }
+  };
+  return api;
+}
 /* 백신 달력: 오늘 기준 앞 2주 ~ 뒤 2주. 예정(보라) · 접종 완료(회색) · 지났는데 미접종(붉은색) */
 function ymdOf(d){ const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
 function vacShort(note){ return String(note||'').replace('호흡기','호흡').replace(/\s+/g,''); }
@@ -535,8 +592,16 @@ function renderApp(data){
 
     <div id="panel-fam" class="v-panel" style="display:none;">
       <div class="v-sched-hint">어미로 이어진 소들이에요. 노란색 = 1년1산, 아래 등급 = 후대 도축 성적</div>
+      <div class="v-sortbar" id="vfbar">
+        <button class="v-sort on" data-fmode="map">마인드맵</button>
+        <button class="v-sort" data-fmode="list">목록</button>
+        <button class="v-sort" id="vffit">전체 보기</button>
+        <button class="v-sort" id="vffold">가지 접기</button>
+      </div>
       <input class="v-search" id="vsearch3" placeholder="개체번호 검색 (뒷자리만 쳐도 됨)" inputmode="numeric">
-      <div id="vfam">${famHtml(data)}</div>
+      <div class="v-sched-hint" id="vfhelp" style="margin-top:6px;">끌어서 이동 · 두 손가락으로 확대 · 소를 누르면 아래 가지를 접고 펴요. 초록 = 임신중, 회색 = 도축·양도·비육, 파란 글자 = 후대 등급</div>
+      <div id="vfmap"></div>
+      <div id="vfam" style="display:none;">${famHtml(data)}</div>
     </div>
 
     <div class="v-foot">
@@ -554,9 +619,18 @@ function renderApp(data){
   })();
   // ---- 탭 전환 ----
   const PANELS = {sched:'panel-sched', vac:'panel-vac', status:'panel-status', preg:'panel-preg', fam:'panel-fam'};
+  const FM = famMap(data, document.getElementById('vfmap')); let fmode='map', fmReady=false, fmFold=false;
+  const fmShow=()=>{ const m=fmode==='map'; document.getElementById('vfmap').style.display=m?'':'none'; document.getElementById('vfhelp').style.display=m?'':'none'; document.getElementById('vfam').style.display=m?'none':'';
+    document.getElementById('vffit').style.display=m?'':'none'; document.getElementById('vffold').style.display=m?'':'none';
+    document.querySelectorAll('#vfbar [data-fmode]').forEach(b=>b.classList.toggle('on', b.dataset.fmode===fmode)); if(m && FM && !fmReady){ fmReady=true; FM.fit(); } };
+  document.getElementById('vfbar').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.fmode){ fmode=b.dataset.fmode; fmShow(); }
+    else if(b.id==='vffit'){ if(FM) FM.fit(); }
+    else if(b.id==='vffold'){ fmFold=!fmFold; b.textContent=fmFold?'가지 펴기':'가지 접기'; if(FM) FM.foldAll(fmFold); } });
   const fq=document.getElementById('vsearch3');
   if(fq) fq.addEventListener('input', ()=>{
     const k=fq.value.replace(/\D/g,'');
+    if(fmode==='map' && FM){ FM.find(k); return; }
     document.querySelectorAll('#vfam .fc').forEach(el=>el.classList.toggle('hit', !!k && (el.dataset.key||'').includes(k)));
     document.querySelectorAll('#vfam .fcard').forEach(c=>{ c.style.display=(!k||c.querySelector('.hit'))?'':'none'; });
     const first=document.querySelector('#vfam .hit'); if(first && k.length>=3) first.scrollIntoView({block:'center',behavior:'smooth'});
@@ -565,6 +639,7 @@ function renderApp(data){
     t.addEventListener('click', ()=>{
       document.querySelectorAll('.v-tab').forEach(x=>x.classList.toggle('on', x===t));
       Object.keys(PANELS).forEach(k=>{ document.getElementById(PANELS[k]).style.display = k===t.dataset.tab ? '' : 'none'; });
+      if(t.dataset.tab==='fam') fmShow();
     });
   });
 
