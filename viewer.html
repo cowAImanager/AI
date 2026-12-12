@@ -91,18 +91,22 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo'
 #vgrpbar{flex-wrap:nowrap;gap:5px;}
 #vgrpbar .v-sort{padding-left:9px;padding-right:9px;font-size:12px;white-space:nowrap;flex:1 1 auto;}
 /* 가계도 마인드맵 */
-#vfmap{height:66vh;min-height:320px;border:1px solid var(--line);border-radius:12px;background:var(--surface-alt);overflow:hidden;touch-action:none;margin-bottom:8px;}
+#vfmap{height:66vh;min-height:320px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;touch-action:none;margin-bottom:8px;}
 #vfmap svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab;}
-#vfmap .nd rect{fill:var(--surface);stroke:#C9D2DA;stroke-width:1.2;}
-#vfmap .nd.preg rect{fill:#E3F4F1;stroke:var(--primary);}
-#vfmap .nd.one rect{fill:#FFF8DC;stroke:#E5B400;}
-#vfmap .nd.gone rect{fill:#ECEEF0;stroke:#C9CED3;} #vfmap .nd.gone text{fill:#9AA0A6;}
-#vfmap .nd.ext rect{fill:transparent;stroke-dasharray:4 3;}
-#vfmap .nd.hit rect{stroke:#D6336C;stroke-width:3;}
-#vfmap text{font-family:inherit;} #vfmap text.t{font-size:15px;font-weight:800;fill:var(--ink);font-family:ui-monospace,monospace;}
-#vfmap text.s{font-size:10px;fill:var(--ink-soft);font-weight:600;} #vfmap text.g{font-size:10px;fill:var(--accent);font-weight:800;}
-#vfmap .more{fill:var(--primary);} #vfmap .moret{fill:#fff;font-size:10px;font-weight:800;}
-#vfmap .lk{fill:none;stroke:#B9C2C9;stroke-width:1.4;}
+#vfmap .nd rect.box{fill:#fff;stroke-width:1.8;}
+#vfmap .nd.root rect.box{stroke-width:0;}
+#vfmap .nd.root text.t,#vfmap .nd.root text.s{fill:#fff;}
+#vfmap .nd.one rect.box{fill:#FFF3B8;}
+#vfmap .nd.preg rect.box{fill:#DDF7EC;}
+#vfmap .nd.gone rect.box{fill:#EEF0F2;stroke:#B8BEC5;stroke-dasharray:5 3;} #vfmap .nd.gone text.t,#vfmap .nd.gone text.s{fill:#8A9099;}
+#vfmap .nd.ext rect.box{fill:#fff;stroke-dasharray:4 3;}
+#vfmap .nd.hit rect.box{stroke:#E11D74;stroke-width:3.5;}
+#vfmap text{font-family:inherit;} #vfmap text.t{font-size:15px;font-weight:800;fill:#15171A;font-family:ui-monospace,monospace;}
+#vfmap text.s{font-size:10px;fill:#4B5560;font-weight:700;}
+#vfmap .pt{font-size:10.5px;font-weight:800;}
+#vfmap .tag{font-size:9.5px;font-weight:800;fill:#fff;}
+#vfmap .moret{fill:#fff;font-size:10px;font-weight:800;}
+#vfmap .lk{fill:none;stroke-width:2;stroke-linecap:round;opacity:.75;}
 #vfbar{flex-wrap:nowrap;gap:5px;} #vfbar .v-sort{padding-left:9px;padding-right:9px;font-size:12px;white-space:nowrap;}
 /* 백신 달력 (오늘 앞뒤 2주) */
 .vc-wrap{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 6px 6px;margin-bottom:10px;}
@@ -454,16 +458,22 @@ function famMap(data, host){
   const damOf=n=>(n.a&&n.a.dam&&N.get(n.a.dam))||null;
   const cls=n=>{ const a=n.a; if(!a) return 'ext'; if(a.gone) return 'gone'; if(a.oneYear) return 'one'; return /임신중/.test(a.fst||a.status||'')?'preg':''; };
   const sub=n=>{ const a=n.a; if(!a) return '어미'; return [a.reg||'', a.by?a.by+'년생':'', a.sire?'부 '+a.sire:''].filter(Boolean).join(' · '); };
-  const NW=122,NH=44,GX=40,GY=9; let view={x:10,y:10,k:1}, hit=null;
+  const NW=122,NH=44,PH=20,GX=40,GY=9; let view={x:10,y:10,k:1}, hit=null;
+  const PAL=['#00A69C','#2E70D6','#E8590C','#7B4FD6','#D6336C','#2B8A3E','#0C8599','#C99700'];   // 가계마다 색을 달리한다
+  roots.forEach((r,i)=>{ const c=PAL[i%PAL.length]; const paint=(n,seen)=>{ if(seen.has(n.id)) return; seen.add(n.id); n.col=c; n.kids.forEach(k=>paint(k,seen)); }; paint(r,new Set()); r.isRoot=true; });
+  const gPill=g=>{ const q=String(g).replace(/[ABC]$/,''); return q==='1++'?['#FFD43B','#5F3B00']:q==='1+'?['#D0EBFF','#1250A0']:q==='1'?['#E6FCF5','#0B6E4F']:['#F1F3F5','#495057']; };
+  const hOf=n=>NH+((prog.get(n.id)||[]).length?PH:0);
   function layout(){ let y=0; const out=[];
     const place=(n,d,seen)=>{ if(seen.has(n.id)||d>10) return; seen.add(n.id); n.x=d*(NW+GX); const ks=(n.open?n.kids:[]).filter(k=>!seen.has(k.id));
-      n._ks=ks; if(!ks.length){ n.y=y; y+=NH+GY; } else { ks.forEach(k=>place(k,d+1,seen)); n.y=(ks[0].y+ks[ks.length-1].y)/2; } out.push(n); };
+      n._ks=ks; n.h=hOf(n); if(!ks.length){ n.y=y; y+=n.h+GY; } else { const y0=y; ks.forEach(k=>place(k,d+1,seen)); n.y=(ks[0].y+ks[ks.length-1].y+ks[ks.length-1].h-n.h)/2; if(n.y<y0) n.y=y0; if(y<n.y+n.h+GY) y=n.y+n.h+GY; } out.push(n); };
     const seen=new Set(); roots.forEach(r=>{ place(r,0,seen); y+=22; }); return out; }
   function apply(){ const vp=host.querySelector('#vfvp'); if(vp) vp.setAttribute('transform',`translate(${view.x},${view.y}) scale(${view.k})`); }
   function draw(){ const vis=layout(); let L='',H='';
-    vis.forEach(n=>n._ks.forEach(k=>{ const x1=n.x+NW,y1=n.y+NH/2,x2=k.x,y2=k.y+NH/2,mx=(x1+x2)/2; L+=`<path class="lk" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}"/>`; }));
-    vis.forEach(n=>{ const g=(prog.get(n.id)||[]).join(' '); const hid=(!n.open&&n.kids.length)?size(n):0;
-      H+=`<g class="nd ${cls(n)} ${hit===n.id?'hit':''}" data-id="${esc(n.id)}" transform="translate(${n.x},${n.y})"><rect width="${NW}" height="${NH}" rx="10"/><text class="t" x="9" y="18">${esc(short(n.id))}</text>${g?`<text class="g" x="${NW-7}" y="17" text-anchor="end">${esc(g)}</text>`:''}<text class="s" x="9" y="34">${esc(sub(n))}</text>${hid?`<circle class="more" cx="${NW+2}" cy="${NH/2}" r="11"/><text class="moret" x="${NW+2}" y="${NH/2+3.5}" text-anchor="middle">+${hid}</text>`:''}</g>`; });
+    vis.forEach(n=>n._ks.forEach(k=>{ const x1=n.x+NW,y1=n.y+n.h/2,x2=k.x,y2=k.y+k.h/2,mx=(x1+x2)/2; L+=`<path class="lk" stroke="${n.col||'#9AA5AF'}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}"/>`; }));
+    vis.forEach(n=>{ const gs=prog.get(n.id)||[]; const hid=(!n.open&&n.kids.length)?size(n):0; const c=cls(n); const col=n.col||'#9AA5AF'; const root=n.isRoot&&c!=='gone'&&n.a;
+      let px=8; const pills=gs.map(g=>{ const [bg,fg]=gPill(g); const w=String(g).length*7+10; const o=`<rect x="${px}" y="${NH-3}" width="${w}" height="16" rx="5" fill="${bg}"/><text class="pt" x="${px+w/2}" y="${NH+9}" text-anchor="middle" fill="${fg}">${esc(g)}</text>`; px+=w+4; return px<=NW+2?o:''; }).join('');
+      const tag=c==='preg'?`<rect x="${NW-36}" y="6" width="29" height="15" rx="7" fill="#12B886"/><text class="tag" x="${NW-21.5}" y="17" text-anchor="middle">임신</text>`:(c==='one'?`<rect x="${NW-44}" y="6" width="37" height="15" rx="7" fill="#F08C00"/><text class="tag" x="${NW-25.5}" y="17" text-anchor="middle">1년1산</text>`:'');
+      H+=`<g class="nd ${c} ${root?'root':''} ${hit===n.id?'hit':''}" data-id="${esc(n.id)}" transform="translate(${n.x},${n.y})"><rect class="box" width="${NW}" height="${n.h}" rx="11" ${root?`fill="${col}" style="fill:${col}"`:''} stroke="${col}"/><text class="t" x="9" y="18">${esc(short(n.id))}</text>${tag}<text class="s" x="9" y="34">${esc(sub(n))}</text>${pills}${hid?`<circle cx="${NW+2}" cy="${n.h/2}" r="11" fill="${col}"/><text class="moret" x="${NW+2}" y="${n.h/2+3.5}" text-anchor="middle">+${hid}</text>`:''}</g>`; });
     host.innerHTML=`<svg id="vfsvg"><g id="vfvp">${L}${H}</g></svg>`; apply(); bind(host.querySelector('#vfsvg')); return vis; }
   function bind(el){ const pts=new Map(); let moved=0,lastD=0;
     const zoom=(f,cx,cy)=>{ const r=host.getBoundingClientRect(); cx-=r.left; cy-=r.top; const k=Math.max(.2,Math.min(3,view.k*f)); view.x=cx-(cx-view.x)*(k/view.k); view.y=cy-(cy-view.y)*(k/view.k); view.k=k; apply(); };
@@ -477,7 +487,7 @@ function famMap(data, host){
   const api={
     fit(){ const vis=layout(); const W=host.clientWidth||320; const mx=Math.max(...vis.map(n=>n.x))+NW+14; view.k=Math.max(.5,Math.min(1,(W-16)/mx)); view.x=8; view.y=10; draw(); },
     foldAll(f){ N.forEach(n=>{ n.open=!f; }); api.fit(); },
-    find(k){ hit=null; if(k&&k.length>=2){ const n=[...N.values()].find(n=>n.id.replace(/\D/g,'').includes(k)); if(n){ hit=n.id; let p=damOf(n),c=0; while(p&&c++<12){ p.open=true; p=damOf(p); } draw(); view.k=Math.max(view.k,.85); view.x=(host.clientWidth||320)/2-(n.x+NW/2)*view.k; view.y=(host.clientHeight||400)/2-(n.y+NH/2)*view.k; apply(); return true; } } draw(); return false; }
+    find(k){ hit=null; if(k&&k.length>=2){ const n=[...N.values()].find(n=>n.id.replace(/\D/g,'').includes(k)); if(n){ hit=n.id; let p=damOf(n),c=0; while(p&&c++<12){ p.open=true; p=damOf(p); } draw(); view.k=Math.max(view.k,.85); view.x=(host.clientWidth||320)/2-(n.x+NW/2)*view.k; view.y=(host.clientHeight||400)/2-(n.y+n.h/2)*view.k; apply(); return true; } } draw(); return false; }
   };
   return api;
 }
@@ -599,7 +609,7 @@ function renderApp(data){
         <button class="v-sort" id="vffold">가지 접기</button>
       </div>
       <input class="v-search" id="vsearch3" placeholder="개체번호 검색 (뒷자리만 쳐도 됨)" inputmode="numeric">
-      <div class="v-sched-hint" id="vfhelp" style="margin-top:6px;">끌어서 이동 · 두 손가락으로 확대 · 소를 누르면 아래 가지를 접고 펴요. 초록 = 임신중, 회색 = 도축·양도·비육, 파란 글자 = 후대 등급</div>
+      <div class="v-sched-hint" id="vfhelp" style="margin-top:6px;">끌어서 이동 · 두 손가락으로 확대 · 소를 누르면 아래 가지를 접고 펴요. 가계마다 색이 달라요. 회색 점선 = 도축·양도·비육, 아래 색 딱지 = 후대 도축 등급</div>
       <div id="vfmap"></div>
       <div id="vfam" style="display:none;">${famHtml(data)}</div>
     </div>
