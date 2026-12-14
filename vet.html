@@ -1377,6 +1377,10 @@ header.topbar .theme-toggle:hover{color:var(--ink) !important;}
 header.topbar .header-actions .btn.nav-link{margin-left:0;text-align:center;justify-content:center;}
 header.topbar .header-actions .btn.hdr-login{margin-left:0;}
 }
+/* 본문 안 연결 버튼 */
+.rb-boxes.cyc-page a.cyc-ref{display:inline-block;margin:0 2px 0 6px;font-size:12px;font-weight:600;line-height:1.5;color:var(--ink-soft,#6b7280);text-decoration:none;border-bottom:1px solid var(--ink-soft,#6b7280);white-space:nowrap;cursor:pointer;}
+.rb-boxes.cyc-page a.cyc-ref:hover{color:var(--ink);border-bottom-color:var(--ink);}
+.rb-boxes.cyc-page p.cyc-hit{background:rgba(127,137,147,.16);box-shadow:-8px 0 0 rgba(127,137,147,.16),8px 0 0 rgba(127,137,147,.16);transition:background 1.2s,box-shadow 1.2s;}
 /* 메뉴: 선과 글자만 쓰는 판면 */
 nav.vet-subnav.g-nav .g-bar{background:transparent;padding:0 20px;gap:28px;border-top:2px solid var(--ink);border-bottom:1px solid var(--line,#CFD4D8);}
 nav.vet-subnav.g-nav .g-bar button.g-cat{flex:0 0 auto;text-align:left;color:var(--ink-soft,#6b7280);font-size:15px;font-weight:600;letter-spacing:-.01em;padding:12px 0 11px;}
@@ -1707,7 +1711,7 @@ function reproPhysHtml(){
 <p class="bx-num"><span class="bxn">•</span><span>LH surge 뒤에는 E2가 빠르게 떨어진다. 그래서 배란 직전에 외음부 종창·충혈과 자궁 수축이 약해지는 소가 있다. 징후가 약해도 배란이 가깝다는 뜻이니 미루지 말고 바로 수정한다.</span></p>
 </div></div>
 <div class="cyc-sec"><p class="cyc-h3">자궁과 경관</p><div class="cyc-b">
-<p class="bx-num"><span class="bxn">•</span><span>발정우는 P4가 낮고 E2가 높아 자궁의 옥시토신 감수성이 높다. 그래서 직장검사 때 자궁이 꽉 수축하거나 젖이 비치기도 한다. 황체가 있는 소는 그렇지 않다.</span></p>
+<p class="bx-num"><span class="bxn">•</span><span>발정우는 P4가 낮고 E2가 높아 자궁의 옥시토신 감수성이 높다.<a class="cyc-ref" href="#" data-cyc-go="cyc-oxtr" title="08 황체 퇴행으로 가기">→ 08 황체 퇴행</a> 그래서 직장검사 때 자궁이 꽉 수축하거나 젖이 비치기도 한다. 황체가 있는 소는 그렇지 않다.</span></p>
 <p class="bx-num"><span class="bxn">•</span><span>발정 때는 E2가 자궁경관을 이완시키고, 황체기에는 P4가 경관 점액을 끈끈하게 해 이물을 막는다.</span></p>
 </div></div>
 </div>
@@ -1736,7 +1740,7 @@ function reproPhysHtml(){
 </div>
 <div class="bx bx-nobul cyc"><div class="bx-title"><span class="cyc-no">08</span>황체 퇴행</div>
 <div class="cyc-sec"><div class="cyc-b">
-<p class="bx-num"><span class="bxn">•</span><span>자궁내막이 P4에 10~12일쯤 노출되면 내막의 P4 수용체가 줄어 억제가 풀리고, 그제서야 E2가 내막의 옥시토신 수용체를 늘릴 수 있다. 1차 난포파의 E2는 수용체를 준비만 시키고(내막 priming), 2차 난포파의 E2에서 수용체가 급증한다.</span></p>
+<p class="bx-num" id="cyc-oxtr"><span class="bxn">•</span><span>자궁내막이 P4에 10~12일쯤 노출되면 내막의 P4 수용체가 줄어 억제가 풀리고, 그제서야 E2가 내막의 옥시토신 수용체를 늘릴 수 있다. 1차 난포파의 E2는 수용체를 준비만 시키고(내막 priming), 2차 난포파의 E2에서 수용체가 급증한다.</span></p>
 <p class="bx-num"><span class="bxn">•</span><span>주기 15~17일경(3파 주기는 약 19일) 자궁내막에서 PGF2α가 나오면 황체가 옥시토신을 낸다. 이 옥시토신이 내막 수용체에 붙어 PGF2α를 다시 내게 한다. 이 고리가 여러 번 돌면서 PGF2α가 pulse로 나온다.</span></p>
 <p class="bx-num"><span class="bxn">•</span><span>PGF2α는 자궁정맥에서 난소동맥으로 넘어가는 국소 경로로 고농도가 되어 황체를 무너뜨린다. 임신이 되면 이 PGF2α가 막혀 황체가 유지된다.</span></p>
 <p class="bx-num"><span class="bxn">•</span><span>퇴행이 시작되면 P4는 12시간 전후에 1ng/mL까지 떨어지지만, 황체 크기는 1~2일 뒤에야 뚜렷이 준다. 기능이 형태보다 먼저 무너지는 것이다.</span></p>
@@ -9683,6 +9687,15 @@ async function vetHlAct(e){
   var s=window.getSelection(); if(s) s.removeAllRanges();
   HLSEL=null; var b=document.getElementById('hlBar'); if(b) b.style.display='none';
 }
+document.addEventListener('click', function(e){
+  var a=e.target.closest && e.target.closest('a.cyc-ref'); if(!a) return;
+  e.preventDefault(); e.stopPropagation();
+  var t=document.getElementById(a.dataset.cycGo); if(!t) return;
+  var bx=t.closest('.bx'); if(bx) bx.classList.remove('collapsed');
+  var y=t.getBoundingClientRect().top+window.pageYOffset-90;
+  window.scrollTo({top:y<0?0:y, behavior:'smooth'});
+  t.classList.add('cyc-hit'); setTimeout(function(){ t.classList.remove('cyc-hit'); }, 2600);
+}, true);
 function vetHlInit(){
   document.addEventListener('selectionchange', function(){
     var info=vetHlSelInfo();
