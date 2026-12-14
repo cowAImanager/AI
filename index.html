@@ -1695,6 +1695,10 @@ header.topbar .owner-tab.allsched-tab{padding-right:0 !important;border-right:0 
 header.topbar .subnav{gap:16px !important;}
 header.topbar .subnav button{font-size:13px !important;padding:8px 0 7px !important;}
 }
+
+/* 오른쪽 위 이동 버튼: 네 페이지 모두 같은 자리, 지금 페이지는 진하게 */
+header.topbar .header-actions .btn.small.nav-link.nav-cur{color:var(--ink) !important;font-weight:800 !important;text-decoration:underline !important;text-decoration-thickness:2px !important;text-underline-offset:6px;cursor:default;}
+@media(min-width:701px){header.topbar .header-actions .hdr-tool{order:-2 !important;}header.topbar .header-actions .status-badge{order:-3 !important;}}
 </style>
 </head>
 <body>
@@ -2212,6 +2216,7 @@ function render(){
             : `<button class="btn secondary small" data-action="openAdminLogin">${svgIcon('lock')}<span class="btn-label">로그인</span></button>`
           }
           <span class="hdr-break hdr-break-a" aria-hidden="true"></span>
+          <a class="btn secondary small nav-link nav-cur" href="index.html" title="기록부" style="text-decoration:none;" aria-current="page"><span>기록부</span></a>
           <a class="btn secondary small nav-link" href="vet.html" title="수의학" style="text-decoration:none;"><span>수의학</span></a>
           <a class="btn secondary small nav-link" href="fluid.html" title="수액 계산" style="text-decoration:none;"><span>수액 계산</span></a>
           <a class="btn secondary small nav-link" href="gongsu.html" title="업무" style="text-decoration:none;"><span>업무</span></a>
