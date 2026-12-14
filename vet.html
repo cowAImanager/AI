@@ -1363,6 +1363,36 @@ html,body{font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSys
 .rb-boxes .bx .bx-dense p.bx-dense-h+p.bx-dense-g{margin-top:0;}
 .rb-boxes .bx .bx-dense p.bx-num{margin:0 0 .15em;gap:6px;}
 
+/* 머리줄: 상자 없이 글자와 선만 */
+header.topbar{border-top:0 !important;border-bottom:0 !important;}
+header.topbar .header-actions .btn.nav-link,header.topbar .header-actions .btn.hdr-login{background:transparent !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;color:var(--ink-soft,#6b7280) !important;font-size:13.5px !important;font-weight:600 !important;letter-spacing:-.01em;padding:6px 2px !important;min-height:0 !important;}
+header.topbar .header-actions .btn.nav-link:hover,header.topbar .header-actions .btn.hdr-login:hover{color:var(--ink) !important;background:transparent !important;text-decoration:underline !important;text-underline-offset:5px;}
+header.topbar .header-actions .btn.nav-link{margin-left:12px;}
+header.topbar .header-actions .btn.hdr-login{margin-left:8px;}
+header.topbar .global-search-bar{background:transparent !important;border:0 !important;border-bottom:1px solid var(--line,#CFD4D8) !important;border-radius:0 !important;box-shadow:none !important;}
+header.topbar .global-search-bar:focus-within{border-bottom-color:var(--ink) !important;}
+header.topbar .theme-toggle{background:transparent !important;border:0 !important;box-shadow:none !important;color:var(--ink-soft,#6b7280) !important;}
+header.topbar .theme-toggle:hover{color:var(--ink) !important;}
+@media(max-width:700px){
+header.topbar .header-actions .btn.nav-link{margin-left:0;text-align:center;justify-content:center;}
+header.topbar .header-actions .btn.hdr-login{margin-left:0;}
+}
+/* 메뉴: 선과 글자만 쓰는 판면 */
+nav.vet-subnav.g-nav .g-bar{background:transparent;padding:0 20px;gap:28px;border-top:2px solid var(--ink);border-bottom:1px solid var(--line,#CFD4D8);}
+nav.vet-subnav.g-nav .g-bar button.g-cat{flex:0 0 auto;text-align:left;color:var(--ink-soft,#6b7280);font-size:15px;font-weight:600;letter-spacing:-.01em;padding:12px 0 11px;}
+nav.vet-subnav.g-nav .g-bar button.g-cat:hover{color:var(--ink);}
+nav.vet-subnav.g-nav .g-bar button.g-cat.on{color:var(--ink);font-weight:800;box-shadow:inset 0 -2px 0 var(--ink);}
+nav.vet-subnav.g-nav .g-sub{background:transparent;border-bottom:1px solid var(--line,#CFD4D8);padding:7px 20px 8px;gap:0 14px;}
+nav.vet-subnav.g-nav .g-sub button{font-size:14px;color:var(--ink-soft,#6b7280);padding:6px 0;border-bottom:0 !important;}
+nav.vet-subnav.g-nav .g-sub button:hover{color:var(--ink);background:transparent;}
+nav.vet-subnav.g-nav .g-sub button.active{color:var(--ink);font-weight:800;border-bottom:0 !important;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;}
+nav.vet-subnav.g-nav .g-sub button.active::before{content:none;}
+nav.vet-subnav.g-nav .g-sub .g-br{border-top:1px solid var(--line,#CFD4D8);margin:3px 0;opacity:.55;}
+@media(max-width:700px){
+nav.vet-subnav.g-nav .g-bar{padding:0 12px;gap:0;}
+nav.vet-subnav.g-nav .g-bar button.g-cat{flex:1;text-align:center;}
+nav.vet-subnav.g-nav .g-sub{padding:5px 12px 6px;gap:0 8px;}
+}
 /* 발정주기 페이지: 장·작은 제목·선 표 */
 .rb-boxes.cyc-page{container-type:inline-size;width:100%;max-width:820px;margin:0 auto;}
 .rb-boxes.cyc-page .bx.cyc{margin:0;float:none;overflow:visible;max-width:none;}
@@ -9608,11 +9638,12 @@ function vetHlSelInfo(){
   var s0=r.startContainer.nodeType===3 ? r.startContainer.parentElement : r.startContainer;
   var e0=r.endContainer.nodeType===3 ? r.endContainer.parentElement : r.endContainer;
   var bs=(s0 && s0.closest) ? s0.closest(HL_BLOCK) : null, be=(e0 && e0.closest) ? e0.closest(HL_BLOCK) : null;
-  if(!bs || bs!==be || !main.contains(bs)) return null;
+  if(!bs || !main.contains(bs)) return null;
+  if(bs!==be){ r=r.cloneRange(); r.setEnd(bs, bs.childNodes.length); if(r.collapsed) return null; }
   var pre=document.createRange(); pre.selectNodeContents(bs); pre.setEnd(r.startContainer, r.startOffset);
   var start=pre.toString().length, raw=r.toString();
   start+=raw.length-raw.replace(/^\s+/,'').length;
-  var t=raw.trim(); if(!t || t.length>240) return null;
+  var t=raw.trim(); if(!t || t.length>600) return null;
   var full=bs.textContent, marks=[];
   bs.querySelectorAll('mark.hl').forEach(function(m){ if(r.intersectsNode(m)) marks.push(+m.dataset.hl); });
   return {t:t, b:full.slice(Math.max(0,start-15),start), a:full.slice(start+t.length,start+t.length+15), marks:marks};
