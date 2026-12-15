@@ -1743,6 +1743,16 @@ html:not([data-theme="dark"]) header.topbar .brand-badge{--primary:#00A69C;--pri
 #main .pregcheck-end .pc-badge,#main .pregcheck-end .pregcheck-badge{font-size:10px !important;padding:3px 5px !important;}
 #main .pregcheck-row .iconbtn{padding:2px 1px !important;}
 }
+
+/* 폰: 축주 이름을 다섯 칸 격자로 고르게 */
+@media(max-width:700px){
+header.topbar .owner-tabs{gap:0 !important;}
+header.topbar .owner-tabs .tab-break{flex:0 0 100% !important;height:0;margin:0;padding:0;border:0;}
+header.topbar .owner-tab.calc-tab{flex:0 0 25% !important;max-width:25%;justify-content:center;text-align:center;padding-left:0 !important;padding-right:0 !important;}
+header.topbar .owner-tab:not(.calc-tab){flex:0 0 20% !important;max-width:20%;justify-content:center;text-align:center;padding-left:0 !important;padding-right:0 !important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+header.topbar .owner-tab.manage,header.topbar .owner-tab.addnew{flex:0 0 40% !important;max-width:40%;}
+header.topbar .owner-tab:not(.calc-tab).active{box-shadow:none !important;text-decoration:underline !important;text-decoration-thickness:2px !important;text-underline-offset:7px;}
+}
 </style>
 </head>
 <body>
