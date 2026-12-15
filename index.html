@@ -1713,6 +1713,36 @@ header.topbar .title-row h1 .app-version{order:4;margin:0 auto 0 2px !important;
 header.topbar .header-actions .status-badge{order:5 !important;font-size:12px !important;}
 header.topbar .header-actions .btn.small.hdr-tool{order:6 !important;font-size:12px !important;font-weight:500 !important;padding:2px 2px !important;}
 }
+
+/* 본문 테마: 흰 바탕, 먹색, 가는 선 (밝은 테마에서만) */
+html:not([data-theme="dark"]){--bg:#FFFFFF;--surface-alt:#F3F4F5;--primary:#202122;--primary-dark:#202122;--line:#D6D9DC;}
+html:not([data-theme="dark"]) header.topbar .home-link{color:#008275;}
+html:not([data-theme="dark"]) header.topbar .brand-badge{--primary:#00A69C;--primary-dark:#008275;}
+#main *:not([class*="badge"]):not([class*="pill"]):not([class*="chip"]):not([class*="tag"]):not([class*="dot"]):not([class*="count"]){border-radius:2px !important;}
+#main *{box-shadow:none !important;}
+/* 본문: 상자 대신 가는 선 */
+#main .panel{border:0 !important;background:transparent !important;}
+#main .panel.list-panel{border-right:1px solid var(--line) !important;}
+#main .animal-list-item{border:0 !important;border-bottom:1px solid var(--line) !important;border-radius:0 !important;}
+#main .animal-list-item.active{background:var(--surface-alt) !important;border-left:3px solid var(--ink) !important;}
+#main .open-group{border:0 !important;border-top:2px solid var(--ink) !important;border-bottom:1px solid var(--line) !important;background:transparent !important;}
+#main .open-row{border:0 !important;border-bottom:1px solid var(--line) !important;background:transparent !important;margin-top:0 !important;margin-bottom:0 !important;}
+#main .pregcheck-row{border:0 !important;border-bottom:1px solid var(--line) !important;background:transparent !important;margin-top:0 !important;margin-bottom:0 !important;}
+#main .preg-stat{border:0 !important;border-top:2px solid var(--ink) !important;}
+#main .sched-wrap{border:0 !important;border-top:2px solid var(--ink) !important;}
+@media(min-width:701px){#main .panel:not(.list-panel){padding-left:6px;padding-right:6px;}}
+
+
+/* 폰 임신감정 줄: 딱지가 경과일을 가리지 않게 */
+@media(max-width:700px){
+#main .pregcheck-end .pc-badge,#main .pregcheck-end .pregcheck-badge{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+}
+@media(max-width:400px){
+#main .pregcheck-row{padding-left:2px !important;padding-right:2px !important;gap:4px !important;}
+#main .pregcheck-row .tag-chip{font-size:10.5px !important;padding:2px 4px 2px 7px !important;}
+#main .pregcheck-end .pc-badge,#main .pregcheck-end .pregcheck-badge{font-size:10px !important;padding:3px 5px !important;}
+#main .pregcheck-row .iconbtn{padding:2px 1px !important;}
+}
 </style>
 </head>
 <body>
