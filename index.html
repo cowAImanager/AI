@@ -1698,7 +1698,21 @@ header.topbar .subnav button{font-size:13px !important;padding:8px 0 7px !import
 
 /* 오른쪽 위 이동 버튼: 네 페이지 모두 같은 자리, 지금 페이지는 진하게 */
 header.topbar .header-actions .btn.small.nav-link.nav-cur{color:var(--ink) !important;font-weight:800 !important;text-decoration:underline !important;text-decoration-thickness:2px !important;text-underline-offset:6px;cursor:default;}
-@media(min-width:701px){header.topbar .header-actions .hdr-tool{order:-2 !important;}header.topbar .header-actions .status-badge{order:-3 !important;}}
+@media(min-width:701px){
+header.topbar .title-row{flex-wrap:wrap !important;align-items:center !important;gap:4px 8px !important;}
+header.topbar .title-row h1{display:contents;}
+header.topbar .header-actions{display:contents !important;}
+header.topbar .title-row .home-link{order:0;}
+header.topbar .title-row h1>span:not(.home-link):not(.app-version){order:0;}
+header.topbar .global-search-bar{order:1;margin-left:auto !important;flex:0 1 190px;min-width:110px;width:auto;}
+header.topbar .header-actions .btn.small{order:1;}
+header.topbar .header-actions .theme-toggle{order:2;}
+header.topbar .header-actions .hdr-break-a{display:none !important;}
+header.topbar .header-actions .hdr-break-b{display:block !important;flex:0 0 100%;height:0;margin:0;padding:0;order:3;}
+header.topbar .title-row h1 .app-version{order:4;margin:0 auto 0 2px !important;background:transparent !important;border:0 !important;padding:0 !important;font-size:10px !important;font-weight:600 !important;letter-spacing:0 !important;color:var(--ink-soft,#6b7280);}
+header.topbar .header-actions .status-badge{order:5 !important;font-size:12px !important;}
+header.topbar .header-actions .btn.small.hdr-tool{order:6 !important;font-size:12px !important;font-weight:500 !important;padding:2px 2px !important;}
+}
 </style>
 </head>
 <body>
