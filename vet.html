@@ -1163,6 +1163,7 @@ details.opt-section summary{cursor:pointer;font-size:12.5px;font-weight:700;colo
   .rb-boxes .bx{width:100%;box-sizing:border-box;}
   .rb-boxes .bx{font-size:12.5px;padding:5px 10px;margin-bottom:6px;}
 }
+.vm-msg{color:var(--ink-soft);font-size:13px;margin:10px 0;}.vm-up{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 4px;padding-top:10px;border-top:1px solid var(--line);}.vm-up-btn{font-size:12px;font-weight:700;padding:5px 12px;border:1px solid var(--line);border-radius:6px;cursor:pointer;background:var(--surface);}.vm-up-help{font-size:11.5px;color:var(--ink-soft);}
 </style>
 <style>
 a.btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
@@ -2504,56 +2505,7 @@ function reproDopplerHtml(){
 function reproMediaHtml(){
   return `
 <div class="modal-sub" style="margin-bottom:6px;">${svgIcon('search',16)} 영상 자료 — 초음파·검사 사진과 영상</div>
-<div class="rb-block rb-figs">
-<figure class="rb-fig"><img src="img/fig3_5.jpg" alt="그림 3.5" loading="lazy"><figcaption><b>그림 3.5</b> 광인대(broad ligament)의 초음파상(7.5MHz 탐촉자, 깊이 6cm). 1: 자궁각, 2: 광인대(혈관 여러 개가 가로로 잘린 단면).</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig4_5.jpg" alt="그림 4.5" loading="lazy"><figcaption><b>그림 4.5</b> 임신 32일 젖소의 공동성 황체(CCL)(7.5MHz, 깊이 5cm). 1: 공동성 황체, 2: 배아 본체, 3: 자궁내막.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig4_7.jpg" alt="그림 4.7" loading="lazy"><figcaption><b>그림 4.7</b> 발정주기 10일째, 공동이 사라지고 그 자리가 고에코 조직으로 바뀐 공동성 황체(7.5MHz, 깊이 5cm). 1: 황체 조직, 2: 고에코 부위.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig4_9.jpg" alt="그림 4.9" loading="lazy"><figcaption><b>그림 4.9</b> 발정주기 약 10일째, 공동이 흰 고에코 선(흉터)으로 바뀐 공동성 황체(7.5MHz, 깊이 4.5cm). 1: 황체 조직, 2: 중심부 흉터.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig4_10.jpg" alt="그림 4.10" loading="lazy"><figcaption><b>그림 4.10</b> 공동 둘레를 고에코 고리가 둘러싼 공동성 황체(7.5MHz, 깊이 4.5cm). 1: 황체 조직, 2: 공동, 3: 고에코 고리.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig4_11.jpg" alt="그림 4.11" loading="lazy"><figcaption><b>그림 4.11</b> 발정기 양쪽 난소의 BB모드 초음파상. 오른쪽 난소에는 퇴행 중인 황체와 배란 직전 우성 난포가 있고, 왼쪽 난소는 작은 난포 하나뿐인 비활동 상태이다. 1: 배란 직전 우성 난포(14mm), 2: 퇴행 중인 황체. 눈금 한 칸은 1cm이다.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig4_16.jpg" alt="그림 4.16" loading="lazy"><figcaption><b>그림 4.16</b> 실험적으로 유도한 난포낭종이 자연 배란한 뒤 생긴, 공동 지름 30mm의 큰 공동성 황체(미경산우 2두). A: 79번 소의 공동성 황체, 공동 안에 섬유소 가닥(fibrin trabecula)이 보인다. B: 89번 소의 공동성 황체, 역시 섬유소 가닥이 있다.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig4_18.jpg" alt="그림 4.18" loading="lazy"><figcaption><b>그림 4.18</b> 소 과립막세포종(GCT)의 초음파상. 보통 한쪽 난소에만 생기고 겉모습은 매우 다양하다. 표면은 매끈하거나 울퉁불퉁하고, 단면은 고형이거나, 크기가 제각각인 낭으로 가득하거나, 고형과 낭이 섞여 있거나, 큰 낭 하나로 된 경우도 있다. 구조적으로 불균일해서 일부는 에코가 있고 일부는 무에코이다. 종양 기질 안에 석회화나 괴사 부위(A)가 보이기도 하고, 액체가 찬 공간(B)이 보이기도 한다.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig4_19.jpg" alt="그림 4.19" loading="lazy"><figcaption><b>그림 4.19</b> 황체와 태반절(placentome)의 감별(7.5MHz, 깊이 5cm). A: 태반절, B: 황체. 1: 태반절, 2: 황체 조직, 3: 중심부 에코 부위.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig4_20.jpg" alt="그림 4.20" loading="lazy"><figcaption><b>그림 4.20</b> 황체와 난소 농양의 감별(7.5MHz, 깊이 5cm). A: 난소 농양, B: 황체. 1: 농양, 2: 난포, 3: 황체.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig4_21.jpg" alt="그림 4.21" loading="lazy"><figcaption><b>그림 4.21</b> 공동성 황체와 자궁각 횡단면의 감별(7.5MHz, 깊이 5cm). A: 발정기 자궁의 횡단면, B: 공동성 황체. 1: 자궁근층, 2: 자궁내막, 3: 무에코 액체가 든 자궁강, 4: 자궁근층의 혈관층, 5: 황체 조직, 6: 황체의 공동.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig5_16.jpg" alt="그림 5.16" loading="lazy"><figcaption><b>그림 5.16</b> 분만 8일 후 젖소의 급성 산욕기 자궁염(6MHz, 깊이 8cm). 급성 산욕기 자궁염은 자궁강에 감염된 오로가 차고 자궁 회복이 늦어진다. 초음파에서 자궁벽이 두껍고 혈관이 풍부하며 자궁소구(caruncle)가 안 보이고, 고에코 입자가 섞인 회색 액체가 보일 수 있다. 후산이 안 나왔으면 전체가 비정상적으로 크고 회복이 많이 늦다. 진단엔 임상 증상과 질 검사를 함께 봐야 한다. 1: 자궁내막, 2: 자궁의 혈관이 풍부한 부분, 3: 두꺼워진 고에코 자궁근층, 4: 고에코 입자가 든 내강 내용물.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig5_17.jpg" alt="그림 5.17" loading="lazy"><figcaption><b>그림 5.17</b> 분만 12일 후 자궁염(A)과 19일 후 자궁내막염(B)(7.5MHz, 깊이 8cm). A: 자궁 안에 오로·혈액·농·섬유소·다형핵 세포로 된 걸쭉한 액체가 많아 눈보라(snowstorm)처럼 보인다. 자궁내막과 자궁근층이 두껍다. B: 자궁 안에 걸쭉한 액체가 있고 회복이 늦으며 자궁내막이 두껍다. 회복이 늦어 자궁소구가 아직 뚜렷하다. 1: 자궁소구, 2: 자궁내막, 3: 자궁근층, 4: 자궁 내용물.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig5_18.jpg" alt="그림 5.18" loading="lazy"><figcaption><b>그림 5.18</b> 분만 21일 후 자궁내막염(7.5MHz, 깊이 7cm). 왼쪽 종단면의 감염된 자궁각과 오른쪽 횡단면의 정상 자궁각의 차이를 볼 것. 1: 왼쪽 자궁각 내강의 치밀한 고에코 농, 2: 자궁내막, 3: 자궁근층, 4: 정상 오른쪽 자궁각의 내강, 5: 정상 자궁각의 자궁내막, 6: 오른쪽 자궁각의 혈관 부위, 7: 정상 자궁각의 자궁근층.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig5_19.jpg" alt="그림 5.19" loading="lazy"><figcaption><b>그림 5.19</b> 분만 25일 후 자궁내막염(7.5MHz, 깊이 6cm). 이런 덜 심한 자궁내막염에서는 에코가 고르지 않은 액체가 보통 자궁각의 앞쪽 아래 부분에만 고임(그림 5.20A도 참고). 초음파 없이는 초기 임신으로 착각해 오진할 수 있다. 1: 농성 자궁 내용물, 2: 자궁내막, 3: 자궁근층.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig5_20.jpg" alt="그림 5.20" loading="lazy"><figcaption><b>그림 5.20</b> 분만 25~30일 후 자궁내막염(7.5MHz, 깊이 8cm). A: 자궁내막과 자궁근층의 경계가 뚜렷하다. B: BB모드 분할 영상. 왼쪽은 고에코 입자가 많은 눈보라 모양의 자궁 내용물, 오른쪽은 황체 두 개. PreSynch를 적용하기 좋은 사례이다. 1: 농성 자궁 내용물, 2: 자궁내막, 3: 혈관 부위, 4: 자궁근층, 5: 황체.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig5_21.jpg" alt="그림 5.21" loading="lazy"><figcaption><b>그림 5.21</b> 분만 55일 후 만성 자궁내막염의 BB모드 영상(7.5MHz, 깊이 6cm). 왼쪽에 황체와 난포가 있다. 덜 심한 만성 자궁내막염에서는 에코가 고르지 않은 액체가 보통 자궁각 앞쪽 아래 부분에 고인다. 고인 액체 중 에코가 강한 부분(1)에는 섬유소·농·점액이 들어 있다. 1: 고에코 자궁 내용물, 2: 자궁내막, 3: 자궁의 혈관 부위, 4: 자궁근층, 5: 음영 아티팩트, 6: 황체, 7: 난포.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig5_22.jpg" alt="그림 5.22" loading="lazy"><figcaption><b>그림 5.22</b> 분만 62일 후 자궁축농증(8MHz, 깊이 9cm). 자궁내막염의 최종 형태인 자궁축농증에서도 초음파상 불균일한 에코의 액체가 다량 고이고 자궁벽이 두껍다. 액체가 자궁 전체에 보인다. 자궁을 몇 번 톡톡 치면 떠 있던 고에코 입자가 액체 속에서 움직여 눈송이처럼 보인다. 자궁축농증의 자궁강 직경은 보통 5~20cm이나 임신 말기만 한 크기도 볼 수 있다. 1: 자궁벽, 2: 고에코 입자가 많은 내강 내용물.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig5_23.jpg" alt="그림 5.23" loading="lazy"><figcaption><b>그림 5.23</b> 질에 점액농성 물질이 있는 소의 자궁 종단면(6MHz, 깊이 6cm). 이 소의 진단은 불확실하다. 자궁내막염인가, 발정기 자궁내막 액체가 고인 것인가? 추가 검사 없이는 확진이 어렵다. 자궁 모양이 발정기 소와 비슷함(그림 5.3~5.5, 5.24B 참고). 1: 자궁내막, 2: 자궁근층, 3: 자궁의 혈관 부위, 화살촉: 맑은 자궁 내용물이 고인 선.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig5_24.jpg" alt="그림 5.24" loading="lazy"><figcaption><b>그림 5.24</b> 자궁내막염(A)과 발정기 정상 자궁(B)의 분할 영상(5MHz, 깊이 5cm). 나란히 놓고 보면 자궁내막염과 발정기 자궁의 차이가 분명하다. 둘 다 우성 난포가 보인다. 이 사례의 또 다른 감별 진단은 초음파 검사 25~40일 전에 수정했을 경우의 초기 배사멸임(6장 참고). 1: 자궁, 2: 내용물(농 또는 점액)이 고임, 3: 난포, 4: 오래된 황체, 화살촉: 횡단면에서 본 자궁각 끝.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig5_25.jpg" alt="그림 5.25" loading="lazy"><figcaption><b>그림 5.25</b> 점액자궁증(A)과 초기 임신(B)의 감별(7.5MHz, 깊이 5cm). 점액자궁증은 자궁강에 비농성·비감염성 액체가 고인 것이다. 액체는 완전히 맑거나 아주 작은 에코 반점을 띨 수 있는데, 자궁내막염의 에코가 더 강한 액체나 정상 초기 임신의 아주 무에코인 액체와 다르다. 발정기 자궁과 달리 자궁벽이 얇고 자궁이 늘어진 경향이 있다. 항상은 아니지만 종종 난포낭종을 동반한다. 6장의 확실한 임신 징후를 자궁에서 꼼꼼히 확인해 임신 위양성을 피해야 한다. 두 상황의 자궁벽 두께 차이에 주목할 것. 1: 맑은 무에코 내용물, 2: 자궁벽, 3: 배아.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig5_26.jpg" alt="그림 5.26" loading="lazy"><figcaption><b>그림 5.26</b> 젖소 광인대의 농양(7.5MHz, 깊이 8cm). 불균일한 에코의 액체가 다량 고이고 고에코 입자가 많은 전형적인 농양 소견이다. 1: 불균일한 농성 액체, 2: 농양의 가장자리.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig5_27.jpg" alt="그림 5.27" loading="lazy"><figcaption><b>그림 5.27</b> 젖소의 기자궁증(pneumouterus)(5MHz, 깊이 8cm). 기자궁증도 드물게 생기며 자궁 안에 공기 주머니가 줄지어 고에코로 보이고, 그 아래로 음영 원뿔(초음파 반사)이 생긴다. 1: 자궁, 2: 공기 주머니, 3: 음영 원뿔.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig5_28.jpg" alt="그림 5.28" loading="lazy"><figcaption><b>그림 5.28</b> 요질(urovagina)(6MHz, 깊이 6cm). 같은 영상에 자궁경의 뒤쪽 부분이 보인다. 무에코 부분이 요질이다. 질벽이 울퉁불퉁하고 소변 안에 큰 고에코 입자가 떠 있다. 1: 자궁경, 2: 질벽, 3: 고인 소변.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig6_11.jpg" alt="그림 6.11" loading="lazy"><figcaption><b>그림 6.11</b> 임신 30일, 크기 12mm 배아가 같은 크기의 자궁 주름 옆에 있음(7.5MHz, 깊이 6cm). 양수가 요수보다 적다. 1: 배아, 2: 요수, 3: 자궁 주름, 화살촉: 양막.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig6_12.jpg" alt="그림 6.12" loading="lazy"><figcaption><b>그림 6.12</b> 임신 40일, 크기 21mm 배아(A: 7.5MHz, 깊이 4.5cm. B: 10MHz, 깊이 4cm). 임신 30일부터는 보통 양수와 요수가 충분해 고인 액체 한가운데에 배아를 놓고 볼 수 있다. 머리, 앞다리·뒷다리 싹, 0.5cm 태반절이 보인다. 1: 배아, 2: 양막, 3: 요수, 4: 사지, 5: 태반절.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig6_13.jpg" alt="그림 6.13" loading="lazy"><figcaption><b>그림 6.13</b> 임신 47일 태아와 제대. 1: 태아, 2: 양막, 3: 요수, 4: 제대.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig6_14.jpg" alt="그림 6.14" loading="lazy"><figcaption><b>그림 6.14</b> 임신 59일 태아의 갈비뼈. 골화된 갈비뼈는 50일부터 보임(이 사례는 59일). A: 흉곽 앞부분 높이의 태아 횡단면(10MHz, 깊이 5cm). B: 종단면(8MHz, 깊이 7cm). 1: 태아, 2: 앞다리, 3: 태반절, 4: 갈비뼈, 5: 제대.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig6_15.jpg" alt="그림 6.15" loading="lazy"><figcaption><b>그림 6.15</b> 두둔장(CRL) 측정으로 임신 단계 평가. 40일 배아(A)는 1.63cm, 53일 태아(B)는 3.97cm(10MHz 리니어, 깊이 5cm). 1: 사지, 2: 양막, 3: 요수, 4: 머리.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig6_16.jpg" alt="그림 6.16" loading="lazy"><figcaption><b>그림 6.16</b> 임신 30일에 확인된 배사멸(7.5MHz 리니어, 깊이 5cm). 죽은 배아의 찌꺼기가 양막강 밖으로 흘러나와 있다. 1: 배아 찌꺼기, 2: 양막, 3: 요수.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig6_17.jpg" alt="그림 6.17" loading="lazy"><figcaption><b>그림 6.17</b> 임신 32일에 확인된 배사멸(8MHz 리니어, 깊이 5cm). 배아 윤곽이 흐릿하고 양막과 융모요막이 울퉁불퉁하며 고에코이다. 1: 배아, 2: 양막, 3: 요막.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig6_18.jpg" alt="그림 6.18" loading="lazy"><figcaption><b>그림 6.18</b> 앞 그림과 같은 자궁, 배사멸 진단 13일 후인 임신 45일(10MHz 리니어, 깊이 4cm). 요수가 여전히 탁하다. 수태산물 찌꺼기는 50일에 완전히 배출됐다. 1: 배아 찌꺼기, 2: 울퉁불퉁한 융모요막.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig6_19.jpg" alt="그림 6.19" loading="lazy"><figcaption><b>그림 6.19</b> 임신 48일경(CRL 3cm)으로 추정되는 태아 사망(7.5MHz 리니어, 깊이 6cm). 태아 변성이 시작돼 양수에 고에코 찌꺼기가 많이 쌓여 있다. 죽은 태아 위의 양막과 태반절이 울퉁불퉁하고 고에코이다. 1: 태아 찌꺼기, 2: 양막, 3: 직경 0.6cm 태반절.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig6_20.jpg" alt="그림 6.20" loading="lazy"><figcaption><b>그림 6.20</b> 이란성 쌍태(BB모드, 5MHz, 깊이 7cm). 왼쪽 난소에 황체 두 개, 오른쪽 같은 자궁각에 쌍태가 있다. 이란성 쌍태는 한쪽 또는 양쪽 자궁각에 있을 수 있는데 이 경우는 같은 쪽이다. 1: 황체, 2: 배아.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig6_21.jpg" alt="그림 6.21" loading="lazy"><figcaption><b>그림 6.21</b> 일란성 쌍태(BB모드, 5MHz, 깊이 7cm). 일란성 쌍태는 거의 항상 같은 자궁각에 있고 서로 가까이 붙어 있다. 황체는 하나뿐임(오른쪽). 1: 황체, 2: 배아.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig6_22.jpg" alt="그림 6.22" loading="lazy"><figcaption><b>그림 6.22</b> 임신 26일 쌍태의 쌍태선(twin line)(BB모드, 5MHz, 깊이 5cm). 1: 배아, 빨간 화살표: 쌍태선.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig6_24.jpg" alt="그림 6.24" loading="lazy"><figcaption><b>그림 6.24</b> 임신 39일 쌍태(BB모드, 5MHz, 깊이 5cm). 분할 화면에 양쪽 자궁각의 쌍태가 보이고 둘 다 정상이다. 1: 배아, 2: 양막, 3: 요수, 4: 쌍태선.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig6_25.jpg" alt="그림 6.25" loading="lazy"><figcaption><b>그림 6.25</b> 임신 43일 쌍태(BB모드, 5MHz, 깊이 5cm). 양쪽 자궁각의 정상 43일 쌍태. 왼쪽 자궁각 태아의 양막이 오른쪽 자궁각 태아 영상에도 보임(흰 화살촉). 1: 배아, 2: 양막, 3: 요수.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig6_26.jpg" alt="그림 6.26" loading="lazy"><figcaption><b>그림 6.26</b> 임신 30일 쌍태 중 하나는 살고 하나는 죽은 경우(5MHz, 깊이 5cm). 오른쪽 태아는 정상, 왼쪽 태아는 변성돼 죽었다. 고위험 임신이라 다음 방문 때 재검해야 한다.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig6_27.jpg" alt="그림 6.27" loading="lazy"><figcaption><b>그림 6.27</b> 임신 54일 사망한 쌍태(5MHz, 깊이 8cm). 54일 재검에서 둘 다 죽어 있었다. 양수가 탁하고(왼쪽 배아 주위에서 더 뚜렷) 태아 윤곽이 불분명하다. 이 시기 정상 태아는 사지·머리·움직임이 뚜렷하다. 촉진으로는 완전히 정상으로 느껴졌다.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig7_18.jpg" alt="그림 7.18" loading="lazy"><figcaption><b>그림 7.18</b> 임신 68일 수컷 태아의 생식결절과 요생식 주름(종단면). 1: 배꼽, 2: 생식결절, 3: 요생식 주름, 4: 뒷다리.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig7_19.jpg" alt="그림 7.19" loading="lazy"><figcaption><b>그림 7.19</b> 임신 68일 수컷 태아의 생식결절과 생식 융기(종단면). 1: 배꼽, 2: 생식결절, 3: 정중선, 4: 뒷다리, 5: 생식(음낭) 융기, 6: 태반절, 7: 앞다리.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig7_23.jpg" alt="그림 7.23" loading="lazy"><figcaption><b>그림 7.23</b> 임신 72일 수컷 태아. 경험이 적으면 태아 구조를 잘못 짚어 헷갈릴 수 있는 상황이다. 이 72일 수컷 태아의 꼬리(미추)를 암컷 외부 생식기로 오인할 수 있다. 1: 뒷다리, 2: 음낭, 3: 꼬리.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig7_24.jpg" alt="그림 7.24" loading="lazy"><figcaption><b>그림 7.24</b> 임신 80일 척추후굴 기형(schistosomus reflexus) 태아(5MHz, 깊이 10cm). 척추가 급격히 꺾여 꼬리가 머리 가까이 놓이는 것이 특징이다. 드물고 치명적인 선천 기형으로, 태아가 분만 때까지 살아 있는 경우가 많지만 제왕절개 없이는 산 채로 꺼낼 수 없고 반드시 난산이 된다. 태어나면 살지 못한다. 주로 반추류에서 보이며, 척추가 배쪽으로 거꾸로 휨, 배 쪽 복벽이 닫히지 않아 내장이 노출됨, 사지 강직, 사지가 머리 옆에 놓임이 특징이다. 1: 척추의 급격한 역방향 만곡.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig7_25.jpg" alt="그림 7.25" loading="lazy"><figcaption><b>그림 7.25</b> 무정형 태아(amorphus globosus, 태아 기태)(5MHz, 깊이 10cm). 세 배엽을 모두 가진 둥근 덩어리가 품종 특유의 색소를 띤 정상 피부로 덮여 있다. 난산을 일으킬 수 있다. 1: 고에코 뼈 조직이 섞인 불균일한 둥근 구조물, 2: 태반절.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig7_26.jpg" alt="그림 7.26" loading="lazy"><figcaption><b>그림 7.26</b> 임신 64일 머리 둘 달린 태아(6MHz, 깊이 6cm). 경추가 첫 흉추부터 둘로 갈라진다. 1: 머리 1, 2: 머리 2, 3: 목 기저부, 4: 태반절.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig7_27.jpg" alt="그림 7.27" loading="lazy"><figcaption><b>그림 7.27</b> 소 수두증 태아(5MHz, 깊이 8cm). 이 90일 태아의 뇌실계에 뇌척수액이 비정상적으로 고여 있다. 1: 목, 2: 아래턱, 3: 뇌.</figcaption></figure>
-<figure class="rb-fig"><img src="img/fig7_28.jpg" alt="그림 7.28" loading="lazy"><figcaption><b>그림 7.28</b> 임신 100일 태아의 복수와 심낭삼출(5MHz, 깊이 10cm). 심장 주위(심낭삼출, A·B)와 복강(복수, A·C)에 액체가 비정상적으로 고여 장기 윤곽이 쉽게 보인다. 원인은 대개 밝혀지지 않지만 태아에게 치명적인 경우가 많다. 1: 심장, 2: 간, 3: 태반절, 4: 배꼽.</figcaption></figure>
-</div>
+<div id="vetMedia" class="rb-block rb-figs"><p class="vm-msg">불러오는 중…</p></div>
 `;
 }
 function reproUsHtml(){
@@ -10303,6 +10255,87 @@ function showEntryGate(onPass){
   inp.addEventListener('keydown', e=>{ if(e.key==='Enter') tryPass(); });
   setTimeout(()=>inp.focus(), 50);
 }
+
+/* 영상 자료: 사진과 설명은 파일에 두지 않고 Firestore private 컬렉션에 두며, 주인 로그인 상태에서만 읽는다 */
+var _vmCache={};
+function vmCol(){ return firebase.firestore().collection('private'); }
+function vmUploaderHtml(){
+  return '<div class="vm-up"><label class="vm-up-btn">사진 올리기<input type="file" id="vmFiles" multiple accept=".json,application/json,image/*" style="display:none"></label>'
+   +'<span class="vm-up-help">media.json과 그림 파일(jpg)을 한꺼번에 고른다. 같은 이름은 새로 덮어쓴다.</span><span id="vmStat" class="vm-up-help"></span></div>';
+}
+async function vetMediaLoad(force){
+  var box=document.getElementById('vetMedia'); if(!box) return;
+  if(box.dataset.ld && !force) return; box.dataset.ld='1';
+  if(typeof firebase==='undefined' || !firebase.apps.length || !isAdmin()){
+    box.innerHTML='<p class="vm-msg">이 자료는 주인 로그인 뒤에만 보인다.</p>'; return;
+  }
+  var items=[];
+  try{
+    var snap=await vmCol().doc('vetMedia').get();
+    if(snap.exists){ try{ items=JSON.parse(snap.data().items||'[]'); }catch(e){ items=[]; } }
+  }catch(e){
+    box.innerHTML='<p class="vm-msg">불러오지 못했다('+(e.code||e.message)+'). Firestore 규칙에서 private 컬렉션 읽기 권한을 확인한다.</p>'+vmUploaderHtml(); return;
+  }
+  box.innerHTML=(items.length
+    ? items.map(function(it){ return '<figure class="rb-fig"><img data-vm="'+it.id+'" alt="'+it.id+'"><figcaption>'+it.cap+'</figcaption></figure>'; }).join('')
+    : '<p class="vm-msg">아직 올린 사진이 없다.</p>')+vmUploaderHtml();
+  var imgs=box.querySelectorAll('img[data-vm]');
+  var load=function(img){ var id=img.dataset.vm;
+    if(_vmCache[id]){ img.src=_vmCache[id]; return; }
+    vmCol().doc('vetMedia_'+id).get().then(function(d){ if(d.exists){ _vmCache[id]=d.data().d; img.src=_vmCache[id]; } else { img.alt='사진 없음: '+id; } })
+      .catch(function(){ img.alt='불러오기 실패: '+id; });
+  };
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ io.unobserve(e.target); load(e.target); } }); },{rootMargin:'600px'});
+    imgs.forEach(function(i){ io.observe(i); });
+  } else imgs.forEach(load);
+}
+function vmShrink(file){
+  return new Promise(function(res,rej){
+    var url=URL.createObjectURL(file), im=new Image();
+    im.onload=function(){
+      var max=1600, q=0.85, out='';
+      for(var k=0;k<8;k++){
+        var sc=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));
+        var c=document.createElement('canvas'); c.width=Math.round(im.naturalWidth*sc); c.height=Math.round(im.naturalHeight*sc);
+        var g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height);
+        out=c.toDataURL('image/jpeg',q);
+        if(out.length<900000) break;
+        q=Math.max(0.5,q-0.1); max=Math.round(max*0.85);
+      }
+      URL.revokeObjectURL(url); out.length<1000000 ? res(out) : rej(new Error('too big'));
+    };
+    im.onerror=function(){ URL.revokeObjectURL(url); rej(new Error('bad image')); };
+    im.src=url;
+  });
+}
+document.addEventListener('change', async function(e){
+  if(!e.target || e.target.id!=='vmFiles') return;
+  if(!isAdmin()){ toast('주인 로그인 뒤에 올릴 수 있어요.'); return; }
+  var files=[].slice.call(e.target.files||[]), stat=document.getElementById('vmStat');
+  var jf=files.find(function(f){ return /\.json$/i.test(f.name); });
+  if(!jf){ toast('media.json을 함께 골라 주세요.'); return; }
+  var list; try{ list=JSON.parse(await jf.text()); }catch(err){ toast('media.json을 읽지 못했어요.'); return; }
+  var byName={}; files.forEach(function(f){ byName[f.name.replace(/\.[^.]+$/,'').toLowerCase()]=f; });
+  var col=vmCol(), done=[], miss=[], fail=[];
+  for(var i=0;i<list.length;i++){
+    var it=list[i], f=byName[String(it.id).toLowerCase()];
+    if(stat) stat.textContent=' '+(i+1)+'/'+list.length+' 올리는 중…';
+    if(!f){ miss.push(it.id); continue; }
+    try{ var d=await vmShrink(f); await col.doc('vetMedia_'+it.id).set({d:d, updated:Date.now()}); _vmCache[it.id]=d; done.push(it); }
+    catch(err){ console.warn(it.id,err); fail.push(it.id); }
+  }
+  var old=[]; try{ var s=await col.doc('vetMedia').get(); if(s.exists) old=JSON.parse(s.data().items||'[]'); }catch(err){}
+  var map={}; old.forEach(function(x){ map[x.id]=x; }); done.forEach(function(x){ map[x.id]={id:x.id,cap:x.cap}; });
+  var order=list.map(function(x){ return x.id; }); old.forEach(function(x){ if(order.indexOf(x.id)<0) order.push(x.id); });
+  var merged=order.filter(function(id){ return map[id]; }).map(function(id){ return map[id]; });
+  try{ await col.doc('vetMedia').set({items:JSON.stringify(merged), updated:Date.now()}); }
+  catch(err){ toast('목록 저장 실패: '+(err.code||err.message)); return; }
+  toast('올림 '+done.length+'장'+(miss.length?', 파일 없음 '+miss.length:'')+(fail.length?', 실패 '+fail.length:''));
+  vetMediaLoad(true);
+});
+(function(){ var _r=window.renderVet; if(typeof _r!=='function') return;
+  window.renderVet=function(){ var r=_r.apply(this,arguments); try{ vetMediaLoad(); }catch(e){} return r; }; })();
 </script>
 <script>showEntryGate(init);</script>
 <script>
