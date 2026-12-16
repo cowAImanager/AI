@@ -1184,7 +1184,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
 }
 
 /* 강조(형광펜) */
-@media (max-width:700px){.rb-boxes .bx{overflow-x:auto;-webkit-overflow-scrolling:touch;}}
+@media (max-width:700px){.rb-boxes .bx:has(table.bxt){overflow-x:auto;-webkit-overflow-scrolling:touch;}}
 mark.hl{background:#D9EFFF;color:inherit;font-weight:inherit;padding:0 1px;border-radius:3px;cursor:default;}
 html[data-theme="dark"] mark.hl{background:rgba(80,165,255,.26);color:inherit;}
 .hl-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:9999;display:none;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:6px 8px;box-shadow:0 4px 18px rgba(0,0,0,.22);}
@@ -10094,7 +10094,7 @@ function vetApplyOverrides(root){
 }
 /* 강조(형광펜): 본문에서 드래그한 구절을 저장해 두었다가 다시 표시한다. 주인 로그인 상태에서만 추가·해제 가능 */
 var HLSEL=null, _hlTimer=null;
-var HL_BLOCK='p.rb-p, .rb-list li, .rb-key li, .rb-cc-b, p.bx-num, .bx-title, .bx-subtitle, .bx-note, table.bxt td, table.bxt th';
+var HL_BLOCK='p.rb-p, .rb-list li, .rb-key li, .rb-cc-b, p.bx-num, .bx-title, .bx-subtitle, .bx-note, table.bxt td, table.bxt th, table.cyc-tbl td, table.cyc-tbl th, .cyc-h3, .cyc-cap';
 function vetHlList(tab, create){
   var all=VETEDITS && VETEDITS.__hl__;
   if(!all || typeof all!=='object'){ if(!create) return []; all=VETEDITS.__hl__={}; }
