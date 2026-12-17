@@ -1383,7 +1383,7 @@ header.topbar .header-actions .btn.hdr-login{margin-left:0;}
 /* 본문 안 연결 버튼 */
 .rb-boxes.cyc-page a.cyc-ref{display:inline-block;margin:0 2px 0 6px;font-size:12px;font-weight:600;line-height:1.5;color:var(--ink-soft,#6b7280);text-decoration:none;border-bottom:1px solid var(--ink-soft,#6b7280);white-space:nowrap;cursor:pointer;}
 .rb-boxes.cyc-page a.cyc-ref:hover{color:var(--ink);border-bottom-color:var(--ink);}
-.rb-boxes.cyc-page p.cyc-hit{background:rgba(127,137,147,.16);box-shadow:-8px 0 0 rgba(127,137,147,.16),8px 0 0 rgba(127,137,147,.16);transition:background 1.2s,box-shadow 1.2s;}
+.rb-boxes.cyc-page .cyc-sec.cyc-hit{background:rgba(127,137,147,.12);transition:background 1.2s;}.rb-boxes.cyc-page p.cyc-hit{background:rgba(127,137,147,.16);box-shadow:-8px 0 0 rgba(127,137,147,.16),8px 0 0 rgba(127,137,147,.16);transition:background 1.2s,box-shadow 1.2s;}
 
 /* 오른쪽 위 이동 버튼: 네 페이지 모두 같은 자리, 지금 페이지는 진하게 */
 header.topbar .header-actions .btn.nav-link.nav-cur{color:var(--ink) !important;font-weight:800 !important;text-decoration:underline !important;text-decoration-thickness:2px !important;text-underline-offset:6px;cursor:default;}
@@ -1759,7 +1759,7 @@ function reproPhysHtml(){
 <div class="cyc-sec"><p class="cyc-h3">임신 중 P4</p><div class="cyc-b">
 <p class="bx-num"><span class="bxn">•</span><span>임신에서 P4는 자궁근 수축을 억제해 임신 내내 자궁을 조용히 유지한다. 분만 전 P4가 떨어지면 이 억제가 풀린다.</span></p>
 <p class="bx-num"><span class="bxn">•</span><span>P4는 자궁내막 분비선을 자극해 착상 전 배아의 영양인 자궁유도 내게 한다. 수정 후 초기 P4가 높을수록 영양막이 잘 자라고 인터페론 타우가 늘어 수태율이 오른다.</span></p>
-<p class="bx-num"><span class="bxn">•</span><span>임신 120~150일(4~5개월)까지는 황체가 P4를 전담하고, 그 뒤 약 240일(8개월)까지는 태반 P4만으로도 임신이 유지된다. 마지막 4~6주에는 태아 코르티솔이 태반 P4를 E2로 바꿔 P4가 줄어들므로 다시 황체에 의존한다.</span></p>
+<p class="bx-num"><span class="bxn">•</span><span>소에서 P4의 주 공급원은 임신 내내 황체다. 태반도 약 120일부터 P4를 만들어, 120~150일(4~5개월)부터 약 240일(8개월)까지는 태반 P4만으로도 임신이 유지된다. 마지막 4~6주에는 태아 코르티솔이 태반 P4를 E2로 바꿔 P4가 줄어들므로 다시 황체에 의존한다.</span></p>
 <div class="cyc-tw"><div class="cyc-cap"><b>표 7</b>임신 시기와 P4</div><table class="cyc-tbl"><tr><th>시기</th><th>P4</th></tr><tr><th>120~150일까지</th><td>황체가 전담</td></tr><tr><th>그 뒤 약 240일까지</th><td>태반 P4만으로도 유지</td></tr><tr><th>마지막 4~6주</th><td>다시 황체에 의존</td></tr></table></div>
 <p class="bx-num"><span class="bxn">•</span><span>그래서 120~240일 사이에 황체가 무너지면 바로 유산되지는 않지만, 태반 P4가 줄어드는 시점에 받쳐 줄 황체가 없어 분만이 몇 주 일찍 온다.</span></p>
 </div></div>
@@ -3512,7 +3512,7 @@ function reproObstHtml(){
 <div class="rb-boxes cyc-page">
 <div class="bx bx-nobul cyc"><div class="bx-title"><span class="cyc-no">01</span>분만의 생리와 관리</div>
 <div class="cyc-sec"><p class="cyc-h3">분만 개시</p><div class="cyc-b">
-<p class="bx-num"><span class="bxn">•</span><span>분만을 시작시키는 방아쇠는 성숙해 가는 태아 부신이 코르티솔을 크게 늘리는 것이다.</span></p>
+<p class="bx-num"><span class="bxn">•</span><span>분만을 시작시키는 방아쇠는 성숙해 가는 태아 부신이 코르티솔을 크게 늘리는 것이다. <a class="cyc-ref" href="#" data-cyc-go="obst-cort" title="02 코르티코이드 유도로 가기">→ 02 코르티코이드 유도</a></span></p>
 <p class="bx-num"><span class="bxn">•</span><span>분만 4~6주 전부터 태아 코르티솔이 오르면서 태반 효소(17α-수산화효소·17,20-데스몰라제)를 유도해 P4를 안드로겐으로 바꾸고, 안드로겐은 방향화효소가 곧바로 에스트로겐으로 바꾼다. 그래서 P4는 떨어지고 E2는 오른다.</span></p><p class="bx-num"><span class="bxn">•</span><span>P4 저하·E2 상승은 자궁근 탈분극, 갭결합 형성, 옥시토신 수용체 증가를 일으킨다.</span></p><p class="bx-num"><span class="bxn">•</span><span>E2 상승은 PG 분비도 늘리고, 소에서는 태아 코르티솔이 태반엽에서 직접 PGF2α·PGE2를 낸다. PG는 자궁경관 성숙에도 관여한다.</span></p>
 </div></div>
 <div class="cyc-sec"><p class="cyc-h3">분만 징후</p><div class="cyc-b">
@@ -3563,10 +3563,10 @@ function reproObstHtml(){
 <p class="bx-num"><span class="bxn">•</span><span>유럽 대형종 미경산우의 연장 임신을 속효성 글루코코르티코이드로 끝냈을 때 산도가 덜 풀리고 진통이 약해 난산이 났다는 보고가 있다. 다만 분만 중 너무 일찍 손을 댄 탓도 있었을 수 있고, 대부분은 분만 단계와 골반 이완이 정상이다.</span></p>
 <p class="bx-num"><span class="bxn">•</span><span>다음 번식기 전에 발정이 돌아올 시간을 10~14일 더 버는 이점도 있다. 하지만 태반정체로 자궁염이 오면 첫 발정이 늦어져 그 이점이 사라질 수 있다. 교배일을 모르는 일반 농가에서는 주로 자궁 수종, 심부전처럼 어미나 태아를 살리려는 경우에만 쓴다. 젖소에서는 유방 부종과 팽만이 심해 유방염이나 착유 곤란이 걱정될 때 1~2주 일찍 유도하기도 한다.</span></p>
 </div></div>
-<div class="cyc-sec"><p class="cyc-h3">속효성 코르티코이드</p><div class="cyc-b">
+<div class="cyc-sec" id="obst-cort"><p class="cyc-h3">속효성 코르티코이드</p><div class="cyc-b">
 <p class="bx-num"><span class="bxn">•</span><span>덱사메타손 20~30mg이나 플루메타손 8~10mg을 한 번 근육주사한다. 예정일 2주 안쪽이면 80~90%가 유도되고, 주사 뒤 24~72시간(평균 48시간)에 낳는다.</span></p>
-<p class="bx-num"><span class="bxn">•</span><span>72시간까지 낳지 않으면 실패로 보지만 다시 주면 대개 낳는다. 골반 인대 이완, 자궁경관 열림, 유방 충만이 빨리 오고 진통과 분만은 정상이다. 난산 점수도 자연 분만과 다르지 않은데, 시험 중에는 사람이 늘 곁에 있어 가볍게 돕는 일이 더 많았다.</span></p>
-<p class="bx-num"><span class="bxn">•</span><span>2주 안쪽으로 일찍 낳은 송아지는 힘차고 사망률도 오르지 않는다. 처음 젖 양은 적을 수 있지만 초유 면역글로불린과 비유기 전체 유량은 거의 정상이다. 단독으로 쓰면 태반정체가 흔한데, 예정일 1주 안쪽 소는 덜하다.</span></p>
+<p class="bx-num"><span class="bxn">•</span><span>72시간까지 낳지 않으면 실패로 보지만 다시 주면 대개 낳는다. 골반 인대 이완, 자궁경관 열림, 유방 충만이 빨리 오고 진통과 분만은 정상이다.</span></p>
+<p class="bx-num"><span class="bxn">•</span><span>2주 안쪽으로 일찍 낳은 송아지는 힘차고 사망률도 오르지 않는다. 처음 젖 양은 적을 수 있지만 초유 면역글로불린과 비유기 전체 유량은 거의 정상이다. 속효성 코르티코이드만 쓰면 태반정체가 흔한데, 예정일 1주 안쪽 소는 덜하다.</span></p>
 </div></div>
 <div class="cyc-sec"><p class="cyc-h3">지속성 코르티코이드</p><div class="cyc-b">
 <p class="bx-num"><span class="bxn">•</span><span>덱사메타손 트리메틸아세테이트 25mg이나 트리암시놀론 아세토나이드(TRI) 4~8mg을 예정일 2~12주 전에 한 번 근육주사한다. 분만은 주사 뒤 4~26일에 걸쳐 흩어지고, 예정일에서 멀수록 늦게 반응한다.</span></p>
