@@ -9921,6 +9921,8 @@ function vetBoxLayout(root){
   root.querySelectorAll('.rb-boxes').forEach(function(wrap){
     var boxes=[].slice.call(wrap.querySelectorAll(':scope > .bx, :scope > .col > .bx'));
     if(!boxes.length) return;
+    var kids=[].slice.call(wrap.children);
+    if(kids.length===boxes.length && boxes.every(function(b,k){ return kids[k]===b; })) return;
     wrap.innerHTML='';
     boxes.forEach(function(b){ wrap.appendChild(b); }); return;
     var left=document.createElement('div'), right=document.createElement('div');
@@ -9941,7 +9943,11 @@ function vetBoxLayout(root){
 }
 var _vetRelayoutT=null;
 document.addEventListener('toggle', function(e){ if(e.target && e.target.matches && e.target.matches('details.bx-more')){ var r=document.querySelector('#main .namu-doc'); if(r && window.innerWidth>700) vetBoxLayout(r); } }, true);
-window.addEventListener('resize', function(){ clearTimeout(_vetRelayoutT); _vetRelayoutT=setTimeout(function(){ var r=document.querySelector('#main .namu-doc'); if(r) vetBoxLayout(r); }, 150); });
+var _vetLastW=window.innerWidth;
+window.addEventListener('resize', function(){ clearTimeout(_vetRelayoutT); _vetRelayoutT=setTimeout(function(){
+  if(window.innerWidth===_vetLastW) return; _vetLastW=window.innerWidth;
+  var sel=window.getSelection(); if(sel && !sel.isCollapsed) return;
+  var r=document.querySelector('#main .namu-doc'); if(r) vetBoxLayout(r); }, 150); });
 function namuToggle(h){
   var collapsed = h.classList.toggle('namu-collapsed');
   var stop = (h.tagName === 'H2') ? ['H2'] : ['H2','H3'];
