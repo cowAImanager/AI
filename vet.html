@@ -1446,6 +1446,9 @@ nav.vet-subnav.g-nav .g-sub{padding:5px 12px 6px;gap:0 8px;}
 
 mark.hl{background:linear-gradient(transparent 12%,#DFFF3A 12%,#DFFF3A 92%,transparent 92%);color:inherit;padding:0;margin:0;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
 html[data-theme="dark"] mark.hl{background:linear-gradient(transparent 12%,rgba(215,255,40,.38) 12%,rgba(215,255,40,.38) 92%,transparent 92%);color:inherit;}
+mark.hl.hl2{background:linear-gradient(transparent 8%,#FFB02E 8%,#FFB02E 94%,transparent 94%);font-weight:700;}
+html[data-theme="dark"] mark.hl.hl2{background:linear-gradient(transparent 8%,rgba(255,160,40,.55) 8%,rgba(255,160,40,.55) 94%,transparent 94%);}
+.hl-bar button.hl-b2{font-weight:800;background:#FFB02E;color:#3A2200;border-color:#E8961A;}
 .hl-bar button[data-hl-act="add"]{background:#DFFF3A;color:#2E3A00;border-color:#C2E01E;}
 @media (max-width:700px){
 .rb-boxes .bx>.bx-title,.rb-boxes .bx.collapsed>.bx-title{padding:8px 0 7px;}
@@ -10031,7 +10034,7 @@ function vetHlList(tab, create){
   if(!Array.isArray(all[tab])){ if(!create) return []; all[tab]=[]; }
   return all[tab];
 }
-function vetHlWrap(block, start, end, idx){
+function vetHlWrap(block, start, end, idx, lvl){
   var walker=document.createTreeWalker(block, NodeFilter.SHOW_TEXT, null);
   var pos=0, nodes=[], n;
   while((n=walker.nextNode())){
@@ -10042,7 +10045,7 @@ function vetHlWrap(block, start, end, idx){
   nodes.forEach(function(o){
     var mid=o.from>0 ? o.n.splitText(o.from) : o.n;
     if(o.to-o.from < mid.nodeValue.length) mid.splitText(o.to-o.from);
-    var m=document.createElement('mark'); m.className='hl'; m.dataset.hl=idx;
+    var m=document.createElement('mark'); m.className=lvl===2?'hl hl2':'hl'; m.dataset.hl=idx;
     mid.parentNode.insertBefore(m, mid); m.appendChild(mid); o.m=m;
   });
   if(nodes.length) nodes[nodes.length-1].m.classList.add('hl-end');
@@ -10053,14 +10056,14 @@ function vetHlApplyOne(root, it, idx){
   var pre=it.b||'', needle=pre+it.t+(it.a||'');
   for(var i=0;i<blocks.length;i++){
     var k=blocks[i].textContent.indexOf(needle);
-    if(k>=0){ var st=k+pre.length; return vetHlWrap(blocks[i], st, st+it.t.length, idx); }
+    if(k>=0){ var st=k+pre.length; return vetHlWrap(blocks[i], st, st+it.t.length, idx, it.l); }
   }
   var hit=null, cnt=0;
   blocks.forEach(function(b){
     var tx=b.textContent, p=tx.indexOf(it.t);
     while(p>=0){ cnt++; hit={b:b,p:p}; p=tx.indexOf(it.t,p+1); }
   });
-  if(cnt===1) return vetHlWrap(hit.b, hit.p, hit.p+it.t.length, idx);
+  if(cnt===1) return vetHlWrap(hit.b, hit.p, hit.p+it.t.length, idx, it.l);
   return false;
 }
 function vetApplyHighlights(root, tab){
@@ -10096,7 +10099,7 @@ function vetHlSelInfo(){
 function vetHlBar(){
   var bar=document.getElementById('hlBar'); if(bar) return bar;
   bar=document.createElement('div'); bar.id='hlBar'; bar.className='hl-bar';
-  bar.innerHTML='<button type="button" data-hl-act="add">강조</button><button type="button" data-hl-act="del">해제</button>';
+  bar.innerHTML='<button type="button" data-hl-act="add">강조</button><button type="button" data-hl-act="add2" class="hl-b2">강조2</button><button type="button" data-hl-act="del">해제</button>';
   document.body.appendChild(bar);
   bar.addEventListener('mousedown', function(e){ e.preventDefault(); });
   bar.addEventListener('click', vetHlAct);
@@ -10105,7 +10108,7 @@ function vetHlBar(){
 function vetHlShow(info){
   HLSEL=info; clearTimeout(_hlTimer);
   var bar=vetHlBar();
-  bar.querySelector('[data-hl-act="add"]').disabled=!info.t;
+  bar.querySelector('[data-hl-act="add"]').disabled=!info.t; bar.querySelector('[data-hl-act="add2"]').disabled=!info.t;
   bar.querySelector('[data-hl-act="del"]').disabled=!(info.marks && info.marks.length);
   bar.style.display='flex';
 }
@@ -10117,8 +10120,9 @@ async function vetHlAct(e){
   var btn=e.target.closest('[data-hl-act]'); if(!btn || btn.disabled || !HLSEL) return;
   if(!_vetLoaded){ if(typeof toast==='function') toast('저장된 내용을 불러오는 중이에요. 잠시 후 다시 시도해주세요.'); return; }
   var tab=UI.vetTab, list=vetHlList(tab,true), snap=JSON.stringify(VETEDITS.__hl__||{}), info=HLSEL;
-  if(btn.dataset.hlAct==='add'){
-    list.push({t:info.t, b:info.b, a:info.a});
+  if(btn.dataset.hlAct==='add' || btn.dataset.hlAct==='add2'){
+    var it={t:info.t, b:info.b, a:info.a}; if(btn.dataset.hlAct==='add2') it.l=2;
+    list.push(it);
   } else {
     info.marks.slice().sort(function(x,y){return y-x;}).forEach(function(i){ list.splice(i,1); });
   }
